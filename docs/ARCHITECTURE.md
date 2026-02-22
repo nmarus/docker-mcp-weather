@@ -8,59 +8,59 @@
 
 ## System Overview
 
-The Docker Weather MCP Server is a single-container, stateless HTTP service that implements the Model Context Protocol (MCP) over plain HTTP. It exposes two weather tools to any MCP-compatible client. All external data comes from the Open-Meteo APIs — no API keys, no persistence, no side effects.
+The Docker Weather MCP Server is a single-container, stateless HTTP service that implements the Model Context Protocol (MCP) over plain HTTP. It exposes two weather tools to any MCP-compatible client. 
+
+The architecture favors enterprise-ready operational patterns such as structured logging, correlation IDs, and configuration-driven behavior.
 
 ```
 ┌─────────────────────────────────────────────────────────────────────┐
-│  MCP Client (Claude Desktop, Claude Code, any MCP-compatible client) │
-└───────────────────────────────┬────────────────────────────────────┘
+│ MCP Client (Claude Desktop, Claude Code, any MCP-compatible client) │
+└───────────────────────────────┬─────────────────────────────────────┘
                                 │  POST /mcp  (JSON-RPC 2.0)
                                 │  GET  /health
                                 ▼
 ┌─────────────────────────────────────────────────────────────────────┐
-│  Docker Container (port 8000)                                        │
-│                                                                      │
+│  Docker Container (port 8000)                                       │
+│                                                                     │
 │  ┌─────────────────────────────────────────────────────────────┐    │
 │  │  Starlette ASGI App  (src/server/app.py)                    │    │
 │  │   GET  /health  →  {"status": "ok"}                         │    │
 │  │   POST /mcp     →  FastMCP handler                          │    │
 │  └─────────────────────────┬───────────────────────────────────┘    │
-│                             │                                        │
+│                            │                                        │
 │  ┌─────────────────────────▼───────────────────────────────────┐    │
 │  │  FastMCP Protocol Handler  (src/server/mcp_handler.py)      │    │
 │  │   initialize / tools/list / tools/call dispatch             │    │
 │  │   JSON schema validation, tool registration                 │    │
 │  └─────────┬──────────────────────────────┬────────────────────┘    │
-│            │                              │                          │
-│  ┌─────────▼──────────┐       ┌───────────▼──────────────┐         │
+│            │                              │                         │
+│  ┌─────────▼───────────┐       ┌───────────▼──────────────┐         │
 │  │  get_current_weather│       │  get_forecast            │         │
 │  │  (src/tools/)       │       │  (src/tools/)            │         │
-│  └─────────┬──────────┘       └───────────┬──────────────┘         │
-│            │                              │                          │
-│  ┌─────────▼──────────────────────────────▼──────────────────┐     │
+│  └─────────┬───────────┘       └───────────┬──────────────┘         │
+│            │                              │                         │
+│  ┌─────────▼──────────────────────────────▼───────────────────┐     │
 │  │  Geocoder Client  (src/clients/geocoder.py)                │     │
-│  │   city + optional region/country_code  →  lat/lon + meta  │     │
+│  │   city + optional region/country_code  →  lat/lon + meta   │     │
 │  └────────────────────────────┬───────────────────────────────┘     │
-│                               │                                      │
+│                               │                                     │
 │  ┌────────────────────────────▼───────────────────────────────┐     │
-│  │  Weather Client  (src/clients/weather.py)                   │     │
-│  │   fetch_current_weather(lat, lon)                           │     │
-│  │   fetch_hourly_forecast(lat, lon)                           │     │
+│  │  Weather Client  (src/clients/weather.py)                  │     │
+│  │   fetch_current_weather(lat, lon)                          │     │
+│  │   fetch_hourly_forecast(lat, lon)                          │     │
 │  └────────────────────────────┬───────────────────────────────┘     │
-│                               │                                      │
+│                               │                                     │
 │  ┌────────────────────────────▼───────────────────────────────┐     │
-│  │  WMO Code Mapping  (src/wmo_codes.py)                       │     │
-│  │   {int → str}  static lookup table                          │     │
+│  │  WMO Code Mapping  (src/wmo_codes.py)                      │     │
+│  │   {int → str}  static lookup table                         │     │
 │  └────────────────────────────────────────────────────────────┘     │
 └─────────────────────────────────────────────────────────────────────┘
                                │
-          ┌────────────────────┴─────────────────────┐
+          ┌────────────────────┴──────────────────────┐
           ▼                                           ▼
 ┌──────────────────────┐                ┌──────────────────────────┐
 │  Open-Meteo          │                │  Open-Meteo              │
 │  Geocoding API       │                │  Forecast API            │
-│  geocoding-api.open- │                │  api.open-meteo.com      │
-│  meteo.com           │                │  /v1/forecast            │
 └──────────────────────┘                └──────────────────────────┘
 ```
 

@@ -10,8 +10,6 @@
 
 This document defines the functional and non-functional requirements for the Docker Weather MCP Server — a containerized Model Context Protocol server that exposes real-time weather data to any MCP-compatible client over plain HTTP.
 
-**Core Value Proposition:** Any MCP client on a local machine can `docker build && docker run` and immediately query live weather data with zero credentials or external configuration.
-
 ---
 
 ## Functional Requirements
@@ -52,6 +50,15 @@ This document defines the functional and non-functional requirements for the Doc
 | DOCK-04 | Container exposes a `/health` HTTP endpoint returning 200 OK | Must Have | Complete |
 | DOCK-05 | Dockerfile includes a `HEALTHCHECK` directive using the `/health` endpoint | Must Have | Complete |
 
+### Logging and Monitoring (LOG-xx)
+
+| ID | Requirement | Priority | Status |
+|----|-------------|----------|--------|
+| LOG-01 | Logging levels can be configured to control console detail (e.g., DEBUG/INFO/WARN/ERROR) | Must Have | Planned |
+| LOG-02 | Server logs inbound MCP `/mcp` calls including tool name, latency, and outcome | Must Have | Planned |
+| LOG-03 | Server logs outbound API calls to external endpoints including target host, latency, and status | Must Have | Planned |
+| LOG-04 | Logging output supports structured JSON for container-friendly aggregation | Must Have | Planned |
+
 ---
 
 ## Non-Functional Requirements
@@ -71,11 +78,21 @@ This document defines the functional and non-functional requirements for the Doc
 - Every weather response must include the resolved city name and country so the user can confirm the correct location was used.
 - Error messages must be actionable (e.g., suggest adding a country code when a city is ambiguous).
 
+### Observability
+
+- Default logging output is structured (JSON) to support aggregation in container platforms.
+- Logging must not block request handling; asynchronous or buffered logging is preferred.
+- Logging must not include sensitive values; redact or omit any payload fields not required for troubleshooting.
+
 ### Security
 
 - No credentials, secrets, or API keys are required at runtime.
 - The server does not expose any authentication mechanism; access control is handled externally (e.g., reverse proxy).
 - Input city names must be URL-encoded before being sent to the geocoding API.
+
+### Enterprise Compatibility
+
+- Prefer patterns that integrate cleanly with enterprise platforms.
 
 ### Portability
 
@@ -93,6 +110,7 @@ This document defines the functional and non-functional requirements for the Doc
 | MCP spec compliance | Must conform to the MCP JSON-RPC 2.0 protocol so standard clients work without modification |
 | HTTP 200 always | All `/mcp` endpoint responses must return HTTP 200; errors are expressed in the response body |
 | Plain HTTP only | No TLS termination inside the container; handled by an external reverse proxy if required |
+| Logging defaults | Default log level is INFO and output is stdout (JSON) unless configured otherwise |
 
 ---
 
@@ -108,6 +126,12 @@ These requirements are deferred but planned:
 | TOOL-V2-04 | `get_forecast` supports an extended forecast beyond 24 hours (up to 7 days) |
 | DOCK-V2-01 | Multi-arch Docker image (linux/amd64 + linux/arm64) |
 | DOCK-V2-02 | Published to Docker Hub for `docker pull` without building from source |
+| LOG-V2-01 | Metrics export (Prometheus or OpenTelemetry) for request rates and latency |
+| LOG-V2-02 | Distributed tracing with OpenTelemetry for inbound/outbound calls |
+| LOG-V2-03 | Logging integrates with AWS logging systems (e.g., CloudWatch) via optional configuration |
+| LOG-V2-04 | Logging integrates with Azure logging systems (e.g., Azure Monitor/Log Analytics) via optional configuration |
+| LOG-V2-05 | Logging integrates with Docker Enterprise and Kubernetes logging via stdout and metadata conventions |
+| LOG-V2-06 | Logging integrates with common enterprise third-party solutions (e.g., Splunk, ELK/Elastic, Datadog) via optional configuration |
 
 ---
 
@@ -132,10 +156,11 @@ These requirements are deferred but planned:
 
 ## Requirement Traceability
 
-| Requirement | Implementation Phase | File(s) |
-|-------------|----------------------|---------|
-| MCP-01 – MCP-06 | Phase 2: MCP Protocol Server | `src/server/app.py`, `src/server/mcp_handler.py` |
-| TOOL-01 – TOOL-10 | Phase 1: Weather Data Layer | `src/tools/`, `src/clients/`, `src/wmo_codes.py` |
-| DOCK-01 – DOCK-05 | Phase 3: Docker Packaging | `Dockerfile`, `src/server/app.py` |
+| Requirement | File(s) |
+|-------------|---------|
+| MCP-01 – MCP-06 | `src/server/app.py`, `src/server/mcp_handler.py` |
+| TOOL-01 – TOOL-10 | `src/tools/`, `src/clients/`, `src/wmo_codes.py` |
+| DOCK-01 – DOCK-05 | `Dockerfile`, `src/server/app.py` |
+| LOG-01 – LOG-04 | `src/server/app.py`, `src/server/mcp_handler.py`, `src/clients/` |
 
-**v1 Coverage:** 21 requirements defined — 21 implemented — 0 unmapped.
+**v1 Coverage:** 25 requirements defined — 21 implemented — 4 planned.

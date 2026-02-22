@@ -16,10 +16,11 @@ This document describes the design of the Docker Weather MCP Server: the goals t
 
 | Goal | Description |
 |------|-------------|
-| Zero configuration | No API keys, no credentials, no environment setup beyond `docker run` |
 | MCP spec compliance | Every response follows the MCP JSON-RPC 2.0 contract so any standard client works |
 | Stateless operation | Each HTTP POST is fully independent; no per-connection or per-session state |
 | Helpful error messages | Tool failures return actionable text, not stack traces or opaque error codes |
+| Enterprise-ready patterns | Prefer operational conventions that integrate with enterprise platforms |
+| Observable by default | Structured logs to enable troubleshooting in container platforms |
 | Distributable by default | Anyone can clone the repo, build the image, and have a working server |
 
 ---
@@ -67,6 +68,14 @@ Open-Meteo was chosen as the sole external data source because:
 A two-stage Dockerfile is used:
 - **Stage 1 (builder):** Installs Python dependencies into a clean layer. This layer is cached — code-only changes do not trigger a reinstall.
 - **Stage 2 (runtime):** Copies installed packages and application source from the builder. Installing `curl` separately (for `HEALTHCHECK`) keeps the layer isolation clean.
+
+---
+
+## Logging Strategy
+
+- Default log output is structured JSON to support aggregation in container platforms.
+- Log format is configurable via `LOG_FORMAT` with a default of `JSON`.
+- Log level is configurable via `LOG_LEVEL` with a default of `INFO`.
 
 ---
 
@@ -196,6 +205,12 @@ City '{name}' not found. Try including a country code, e.g. 'Paris, FR' or 'Lond
 
 **Rationale:** Open-Meteo returns numeric WMO 4680 weather codes. Raw codes (e.g., `61`) are meaningless to users and LLMs. The mapping is a closed set (~30 distinct codes in practice) that never changes, making a static dict the simplest correct solution.
 
+### Decision 9: Structured Logging
+
+**Decision:** Emit structured JSON logs by default.
+
+**Rationale:** JSON logs are the standard for container platforms and enterprise log pipelines.
+
 ---
 
 ## Error Handling Strategy
@@ -217,6 +232,8 @@ All errors at the tool level result in a human-readable string returned as MCP c
 | Variable | Default | Description |
 |----------|---------|-------------|
 | `PORT` | `8000` | TCP port the server listens on. Set at container runtime: `docker run -e PORT=9000 ...` |
+| `LOG_LEVEL` | `INFO` | Log verbosity: `DEBUG`, `INFO`, `WARN`, `ERROR` |
+| `LOG_FORMAT` | `json` | Log format. `json` is the default for container aggregation |
 
 No other runtime configuration is supported. All external API endpoints are hardcoded constants in the client modules.
 
