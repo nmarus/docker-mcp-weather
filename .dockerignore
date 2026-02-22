@@ -1,0 +1,35 @@
+# Version control
+.git
+.gitignore
+
+# Environment files
+.env
+.env.local
+
+# Python cache
+__pycache__
+**/__pycache__
+*.pyc
+*.pyo
+*.pyd
+
+# Test artifacts
+.pytest_cache
+.coverage
+src/tests/
+
+# Editor files
+.vscode
+.idea
+.DS_Store
+
+# Documentation
+*.md
+docs/
+
+# GSD planning and Claude config
+.claude
+.planning
+
+# Stray pip install output files (from dev environment)
+=*
