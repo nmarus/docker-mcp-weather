@@ -6,6 +6,14 @@
 
 ---
 
+## Document Purpose
+
+This document describes the Architecture implemented in the support of the Project Design and Requirements of the Docker Weather MCP Server. 
+
+This document is only updated after changes are made in support of the Design. 
+
+---
+
 ## System Overview
 
 The Docker Weather MCP Server is a single-container, stateless HTTP service that implements the Model Context Protocol (MCP) over plain HTTP. It exposes two weather tools to any MCP-compatible client. 

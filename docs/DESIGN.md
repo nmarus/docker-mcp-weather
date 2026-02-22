@@ -6,9 +6,11 @@
 
 ---
 
-## Overview
+## Document Purpose
 
-This document describes the design of the Docker Weather MCP Server: the goals that shaped it, the technology choices made, the interface contracts it exposes, and the key design decisions with their rationale.
+This document describes the design of the Docker Weather MCP Server in support of the Project Requirements. 
+
+This includes the goals that shaped it, the technology choices made, the interface contracts it exposes, and the key design decisions with their rationale.
 
 ---
 

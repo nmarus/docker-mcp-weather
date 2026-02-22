@@ -6,9 +6,9 @@
 
 ---
 
-## Overview
+## Document Purpose
 
-This document defines the functional and non-functional requirements for the Docker Weather MCP Server — a containerized Model Context Protocol server that exposes real-time weather data to any MCP-compatible client over plain HTTP.
+This document defines the functional and non-functional Project Requirements for the Docker Weather MCP Server.
 
 ---
 
