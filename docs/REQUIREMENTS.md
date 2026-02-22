@@ -14,50 +14,45 @@ This document defines the functional and non-functional requirements for the Doc
 
 ## Functional Requirements
 
-### MCP Transport (MCP-xx)
-
-| ID | Requirement | Priority | Status |
-|----|-------------|----------|--------|
-| MCP-01 | MCP client can connect to the server via plain HTTP POST to `/mcp` | Must Have | Complete |
-| MCP-02 | Server responds to `initialize` handshake with capabilities and server info | Must Have | Complete |
-| MCP-03 | Server responds to `tools/list` with available tools and their JSON schemas | Must Have | Complete |
-| MCP-04 | Server responds to `tools/call` by executing the requested tool and returning results | Must Have | Complete |
-| MCP-05 | All `/mcp` responses return HTTP 200 regardless of tool-level errors | Must Have | Complete |
-| MCP-06 | Tool inputs are validated against JSON schema before execution | Must Have | Complete |
-
-### Weather Tools (TOOL-xx)
-
-| ID | Requirement | Priority | Status |
-|----|-------------|----------|--------|
-| TOOL-01 | MCP client can call `get_current_weather` with a city name and receive current conditions | Must Have | Complete |
-| TOOL-02 | `get_current_weather` returns temperature in both °C and °F | Must Have | Complete |
-| TOOL-03 | `get_current_weather` returns relative humidity, wind speed, and weather condition description | Must Have | Complete |
-| TOOL-04 | `get_current_weather` returns apparent ("feels like") temperature | Must Have | Complete |
-| TOOL-05 | MCP client can call `get_forecast` with a city name and receive an hourly forecast | Must Have | Complete |
-| TOOL-06 | `get_forecast` returns 24 hours of hourly data including temperature, precipitation probability, and conditions | Must Have | Complete |
-| TOOL-07 | `get_forecast` hourly timestamps include timezone label (local time for the requested location) | Must Have | Complete |
-| TOOL-08 | Both tools automatically geocode city name to coordinates (no manual lat/lon required) | Must Have | Complete |
-| TOOL-09 | Both tools include resolved city name and country in every response | Must Have | Complete |
-| TOOL-10 | Both tools return a helpful error message (not a crash) when city name is not found | Must Have | Complete |
-
-### Docker Packaging (DOCK-xx)
-
-| ID | Requirement | Priority | Status |
-|----|-------------|----------|--------|
-| DOCK-01 | Docker image builds successfully from source with `docker build` | Must Have | Complete |
-| DOCK-02 | Container starts and serves the MCP HTTP endpoint with `docker run` | Must Have | Complete |
-| DOCK-03 | Exposed port is configurable via the `PORT` environment variable at runtime | Must Have | Complete |
-| DOCK-04 | Container exposes a `/health` HTTP endpoint returning 200 OK | Must Have | Complete |
-| DOCK-05 | Dockerfile includes a `HEALTHCHECK` directive using the `/health` endpoint | Must Have | Complete |
-
-### Logging and Monitoring (LOG-xx)
-
-| ID | Requirement | Priority | Status |
-|----|-------------|----------|--------|
-| LOG-01 | Logging levels can be configured to control console detail (e.g., DEBUG/INFO/WARN/ERROR) | Must Have | Planned |
-| LOG-02 | Server logs inbound MCP `/mcp` calls including tool name, latency, and outcome | Must Have | Planned |
-| LOG-03 | Server logs outbound API calls to external endpoints including target host, latency, and status | Must Have | Planned |
-| LOG-04 | Logging output supports structured JSON for container-friendly aggregation | Must Have | Planned |
+| ID | Requirement | Priority | Status | Version |
+|----|-------------|----------|--------|---------|
+| REQ-001 | MCP client can connect to the server via plain HTTP POST to `/mcp` | Required | Complete | V1.0 |
+| REQ-002 | Server responds to `initialize` handshake with capabilities and server info | Required | Complete | V1.0 |
+| REQ-003 | Server responds to `tools/list` with available tools and their JSON schemas | Required | Complete | V1.0 |
+| REQ-004 | Server responds to `tools/call` by executing the requested tool and returning results | Required | Complete | V1.0 |
+| REQ-005 | All `/mcp` responses return HTTP 200 regardless of tool-level errors | Required | Complete | V1.0 |
+| REQ-006 | Tool inputs are validated against JSON schema before execution | Required | Complete | V1.0 |
+| REQ-007 | MCP client can call `get_current_weather` with a city name and receive current conditions | Required | Complete | V1.0 |
+| REQ-008 | `get_current_weather` returns temperature in both °C and °F | Required | Complete | V1.0 |
+| REQ-009 | `get_current_weather` returns relative humidity, wind speed, and weather condition description | Required | Complete | V1.0 |
+| REQ-010 | `get_current_weather` returns apparent ("feels like") temperature | Required | Complete | V1.0 |
+| REQ-011 | MCP client can call `get_forecast` with a city name and receive an hourly forecast | Required | Complete | V1.0 |
+| REQ-012 | `get_forecast` returns 24 hours of hourly data including temperature, precipitation probability, and conditions | Required | Complete | V1.0 |
+| REQ-013 | `get_forecast` hourly timestamps include timezone label (local time for the requested location) | Required | Complete | V1.0 |
+| REQ-014 | Both tools automatically geocode city name to coordinates (no manual lat/lon required) | Required | Complete | V1.0 |
+| REQ-015 | Both tools include resolved city name and country in every response | Required | Complete | V1.0 |
+| REQ-016 | Both tools return a helpful error message (not a crash) when city name is not found | Required | Complete | V1.0 |
+| REQ-017 | Docker image builds successfully from source with `docker build` | Required | Complete | V1.0 |
+| REQ-018 | Container starts and serves the MCP HTTP endpoint with `docker run` | Required | Complete | V1.0 |
+| REQ-019 | Exposed port is configurable via the `PORT` environment variable at runtime | Required | Complete | V1.0 |
+| REQ-020 | Container exposes a `/health` HTTP endpoint returning 200 OK | Required | Complete | V1.0 |
+| REQ-021 | Dockerfile includes a `HEALTHCHECK` directive using the `/health` endpoint | Required | Complete | V1.0 |
+| REQ-022 | Logging levels can be configured to control console detail (e.g., DEBUG/INFO/WARN/ERROR) | Required | Planned | V1.0 |
+| REQ-023 | Server logs inbound MCP `/mcp` calls including tool name, latency, and outcome | Required | Planned | V1.0 |
+| REQ-024 | Server logs outbound API calls to external endpoints including target host, latency, and status | Required | Planned | V1.0 |
+| REQ-025 | Logging output supports structured JSON for container-friendly aggregation | Required | Planned | V1.0 |
+| REQ-026 | `get_current_weather` returns sunrise and sunset times for the location | None | Planned | V1.1 |
+| REQ-027 | `get_current_weather` returns wind direction in compass notation (N, NE, SW, etc.) | None | Planned | V1.1 |
+| REQ-028 | Both tools accept `city, country_code` format as a combined string input | None | Planned | V1.1 |
+| REQ-029 | `get_forecast` supports an extended forecast beyond 24 hours (up to 7 days) | None | Planned | V1.1 |
+| REQ-030 | Multi-arch Docker image (linux/amd64 + linux/arm64) | None | Planned | V1.1 |
+| REQ-031 | Published to Docker Hub for `docker pull` without building from source | None | Planned | V1.1 |
+| REQ-032 | Metrics export (Prometheus or OpenTelemetry) for request rates and latency | None | Planned | V1.1 |
+| REQ-033 | Distributed tracing with OpenTelemetry for inbound/outbound calls | None | Planned | V1.1 |
+| REQ-034 | Logging integrates with AWS logging systems (e.g., CloudWatch) via optional configuration | None | Planned | V1.1 |
+| REQ-035 | Logging integrates with Azure logging systems (e.g., Azure Monitor/Log Analytics) via optional configuration | None | Planned | V1.1 |
+| REQ-036 | Logging integrates with Docker Enterprise and Kubernetes logging via stdout and metadata conventions | None | Planned | V1.1 |
+| REQ-037 | Logging integrates with common enterprise third-party solutions (e.g., Splunk, ELK/Elastic, Datadog) via optional configuration | None | Planned | V1.1 |
 
 ---
 
@@ -105,33 +100,11 @@ This document defines the functional and non-functional requirements for the Doc
 
 | Constraint | Detail |
 |------------|--------|
-| Zero credentials | Open-Meteo APIs require no API key; the project must remain zero-config |
 | Docker-first | Primary packaging is Docker; no assumptions about the host Python environment |
 | MCP spec compliance | Must conform to the MCP JSON-RPC 2.0 protocol so standard clients work without modification |
-| HTTP 200 always | All `/mcp` endpoint responses must return HTTP 200; errors are expressed in the response body |
+| HTTP 2xx always | All `/mcp` endpoint responses must return HTTP 2xx; errors are expressed in the response body |
 | Plain HTTP only | No TLS termination inside the container; handled by an external reverse proxy if required |
 | Logging defaults | Default log level is INFO and output is stdout (JSON) unless configured otherwise |
-
----
-
-## Future Requirements (v2)
-
-These requirements are deferred but planned:
-
-| ID | Requirement |
-|----|-------------|
-| TOOL-V2-01 | `get_current_weather` returns sunrise and sunset times for the location |
-| TOOL-V2-02 | `get_current_weather` returns wind direction in compass notation (N, NE, SW, etc.) |
-| TOOL-V2-03 | Both tools accept `city, country_code` format as a combined string input |
-| TOOL-V2-04 | `get_forecast` supports an extended forecast beyond 24 hours (up to 7 days) |
-| DOCK-V2-01 | Multi-arch Docker image (linux/amd64 + linux/arm64) |
-| DOCK-V2-02 | Published to Docker Hub for `docker pull` without building from source |
-| LOG-V2-01 | Metrics export (Prometheus or OpenTelemetry) for request rates and latency |
-| LOG-V2-02 | Distributed tracing with OpenTelemetry for inbound/outbound calls |
-| LOG-V2-03 | Logging integrates with AWS logging systems (e.g., CloudWatch) via optional configuration |
-| LOG-V2-04 | Logging integrates with Azure logging systems (e.g., Azure Monitor/Log Analytics) via optional configuration |
-| LOG-V2-05 | Logging integrates with Docker Enterprise and Kubernetes logging via stdout and metadata conventions |
-| LOG-V2-06 | Logging integrates with common enterprise third-party solutions (e.g., Splunk, ELK/Elastic, Datadog) via optional configuration |
 
 ---
 
@@ -149,8 +122,8 @@ These requirements are deferred but planned:
 | Server-side response caching | Premature for v1; better handled at the proxy layer |
 | Rate limiting | Handled externally |
 | Multi-language localization | Developer tool; English only is sufficient |
-| 7-day / extended forecast | User specified 24-hour hourly only for v1 |
-| Docker Hub publishing | v1 success is local build/run; registry distribution is v2 |
+| 7-day / extended forecast | User specified 24-hour hourly only for V1.0 |
+| Docker Hub publishing | V1.0 success is local build/run; registry distribution is V1.1 |
 
 ---
 
@@ -158,9 +131,10 @@ These requirements are deferred but planned:
 
 | Requirement | File(s) |
 |-------------|---------|
-| MCP-01 – MCP-06 | `src/server/app.py`, `src/server/mcp_handler.py` |
-| TOOL-01 – TOOL-10 | `src/tools/`, `src/clients/`, `src/wmo_codes.py` |
-| DOCK-01 – DOCK-05 | `Dockerfile`, `src/server/app.py` |
-| LOG-01 – LOG-04 | `src/server/app.py`, `src/server/mcp_handler.py`, `src/clients/` |
+| REQ-001 – REQ-006 | `src/server/app.py`, `src/server/mcp_handler.py` |
+| REQ-007 – REQ-016 | `src/tools/`, `src/clients/`, `src/wmo_codes.py` |
+| REQ-017 – REQ-021 | `Dockerfile`, `src/server/app.py` |
+| REQ-022 – REQ-025 | `src/server/app.py`, `src/server/mcp_handler.py`, `src/clients/` |
 
-**v1 Coverage:** 25 requirements defined — 21 implemented — 4 planned.
+**V1.0 Coverage:** 25 requirements defined — 21 complete — 4 planned.
+**V1.1 Coverage:** 12 requirements defined — 0 complete — 12 planned.
