@@ -1,16 +1,9 @@
 # Architecture — Docker Weather MCP Server
 
-**Version:** 1.0
-**Status:** Complete
-**Last Updated:** 2026-02-21
-
----
-
 ## Document Purpose
 
-This document describes the Architecture implemented in the support of the Project Design and Requirements of the Docker Weather MCP Server. 
-
-This document is only updated after changes are made in support of the Design. 
+- This is a "living" document that describes the Architecture implemented in the support of the Project Design and Requirements of the Docker Weather MCP Server. 
+- This document is only updated after changes are made in support of the Design. 
 
 ---
 
