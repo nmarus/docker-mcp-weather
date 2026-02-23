@@ -1,10 +1,24 @@
-# CLAUDE.md
-
-This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
-
-## What This Is
+# docker-mcp-weather
 
 A Model Context Protocol (MCP) server exposing real-time weather data via HTTP. Uses FastMCP over Starlette + uvicorn, with Open-Meteo APIs (no API key required).
+
+**Why these choices:**
+- **FastMCP** (`stateless_http=True`, `json_response=True`): stateless request/response over plain HTTP — no SSE streaming complexity, easy to test and proxy.
+- **Open-Meteo**: free, no API key, provides both geocoding and forecast in one provider.
+- **Starlette + uvicorn**: lightweight ASGI layer for mounting FastMCP and injecting the `/health` route without full-framework overhead.
+
+## Architecture
+
+```
+main.py                         # Entry point - runs uvicorn with src/server/app.py:app
+src/server/app.py               # Starlette ASGI app; mounts FastMCP at POST /mcp, adds GET /health
+src/server/mcp_handler.py       # FastMCP instance; registers tool functions as MCP tools
+src/tools/current_weather.py    # get_current_weather tool logic
+src/tools/forecast.py           # get_forecast tool logic
+src/clients/weather.py          # httpx client for Open-Meteo weather API
+src/clients/geocoder.py         # httpx client for Open-Meteo geocoding API
+src/wmo_codes.py                # WMO weather code → human-readable description mapping
+```
 
 ## Commands
 
@@ -23,26 +37,23 @@ docker build -t mcp-weather .
 docker run -d -p 8000:8000 mcp-weather
 ```
 
-## Architecture
+## Documentation
 
-```
-main.py                         # Entry point - runs uvicorn with src/server/app.py:app
-src/server/app.py               # Starlette ASGI app; mounts FastMCP at POST /mcp, adds GET /health
-src/server/mcp_handler.py       # FastMCP instance; registers tool functions as MCP tools
-src/tools/current_weather.py    # get_current_weather tool logic
-src/tools/forecast.py           # get_forecast tool logic
-src/clients/weather.py          # httpx client for Open-Meteo weather API
-src/clients/geocoder.py         # httpx client for Open-Meteo geocoding API
-src/wmo_codes.py                # WMO weather code → human-readable description mapping
-```
+Extended documentation lives in `docs/`:
+- @docs/REQUIREMENTS.md — functional requirements, status, and priority
+- @docs/DESIGN.md — technology choices, interface contracts, key design decisions (intent)
+- @docs/ARCHITECTURE.md — implemented architecture, component reference, data flows
 
-**Request flow:** MCP JSON-RPC POST → FastMCP dispatch → tool function → geocoder (city→lat/lon) → weather API → formatted string response.
+Consult these before making changes to architecture, APIs, data models, or feature design.
 
-**Key design decisions:**
-- FastMCP is configured with `stateless_http=True` and `json_response=True` - no SSE streaming, pure JSON responses.
-- The `/health` route is inserted at index 0 in Starlette's route list to ensure it matches before `/mcp`.
-- Docker `HEALTHCHECK` hardcodes port 8000; the `PORT` env var does not affect it (Docker limitation).
-- FastMCP auto-enables DNS rebinding protection when `host="127.0.0.1"` (its default), allowing only `localhost:*`, `127.0.0.1:*`, `[::1]:*`. The Host header must include a port - plain `localhost` is rejected with HTTP 421. Tests using `TestClient` must use `base_url="http://localhost:8000"` (with port).
+## Extending
+
+**To add a new weather tool:**
+1. Create `src/tools/<tool_name>.py` with the async tool function.
+2. Register it in `src/server/mcp_handler.py` with `@mcp.tool()`.
+3. Add unit tests in `src/tests/test_<tool_name>.py` (mock geocoder + weather clients).
+4. Add integration coverage in `src/tests/test_app.py` for the MCP `tools/call` path.
+5. Update `docs/REQUIREMENTS.md`, `docs/DESIGN.md`, and `docs/ARCHITECTURE.md`.
 
 ## MCP Endpoint
 

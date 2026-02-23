@@ -28,7 +28,7 @@ The MCP endpoint is available at `http://localhost:8000/mcp`.
 
 ### Local
 
-**Pyton Virtual Environment (recommended):**
+**Python Virtual Environment (recommended):**
 ```bash
 python -m venv .venv
 source .venv/bin/activate
