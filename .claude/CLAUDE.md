@@ -16,7 +16,7 @@ requirements.txt                     # Runtime deps: httpx, mcp[cli], starlette,
 requirements-dev.txt                 # Dev deps: ruff, pytest, pytest-asyncio, pytest-cov, bandit, safety
 .pre-commit-config.yaml              # Pre-commit hooks: trailing-whitespace, ruff, ruff-format
 .github/workflows/ci.yml             # CI: lint, unit tests (with coverage gate), security scan
-.github/workflows/docker.yml         # Docker: multi-platform build + push to GHCR + Trivy scan
+.github/workflows/docker.yml         # Docker: multi-platform build + push to GHCR + Trivy scan (blocking step uses ignore-unfixed: true)
 .github/dependabot.yml               # Dependabot: weekly pip, actions, docker updates
 .github/CODEOWNERS                   # Code ownership: @nmarus owns all paths
 .github/pull_request_template.md     # PR checklist template
@@ -99,6 +99,16 @@ Accept: application/json
 With `json_response=True` and `stateless_http=True`, the server always returns JSON — SSE streaming is disabled. Do not rely on `text/event-stream` in Accept.
 
 Tools: `get_current_weather(city, region?, country_code?)` and `get_forecast(city, region?, country_code?)`.
+
+## Security Scanning Notes
+
+**Trivy blocking scan uses `ignore-unfixed: true`.** The blocking step (`exit-code: "1"`) skips
+findings with no upstream fix available. The SARIF step does NOT use `ignore-unfixed`, so all
+findings (including unfixed) are still uploaded to the GitHub Security tab for visibility.
+
+Rationale: CVE-2026-0861 (glibc HIGH, `python:3.14-slim`) has no fix — blocking on it is
+counterproductive. If a new unfixable CVE appears and CI fails, add `ignore-unfixed: true` to
+the blocking step rather than pinning or suppressing by ID.
 
 ## Testing Notes
 
