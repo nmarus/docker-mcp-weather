@@ -169,7 +169,7 @@ docker-mcp-weather/
 ├── pyproject.toml                # Ruff, pytest, coverage, and bandit configuration
 ├── .github/
 │   ├── workflows/
-│   │   ├── ci.yml                # CI: lint, unit tests + coverage gate, integration tests, security scan
+│   │   ├── ci.yml                # CI: lint, unit tests + coverage gate, security scan
 │   │   └── docker.yml            # Docker: multi-platform build/push to GHCR + Trivy scan
 │   ├── dependabot.yml            # Automated dependency updates (pip, actions, docker)
 │   ├── CODEOWNERS                # @nmarus owns all paths
@@ -337,7 +337,7 @@ After each Docker image is pushed to GHCR, Trivy scans for `CRITICAL` and `HIGH`
 
 ### Pre-Commit Hooks
 
-`.pre-commit-config.yaml` installs hooks for trailing-whitespace, end-of-file, YAML/TOML validation, and ruff + ruff-format. No pytest or bandit hook — integration tests and SAST are CI gates, not per-commit gates.
+`.pre-commit-config.yaml` installs hooks for trailing-whitespace, end-of-file, YAML/TOML validation, and ruff + ruff-format. No pytest or bandit hook — SAST is a CI gate, not a per-commit gate. Integration tests are run locally only (`pytest -m integration`) as they require internet access not available in CI runners.
 
 ```bash
 pip install pre-commit && pre-commit install  # install once
@@ -348,7 +348,7 @@ pre-commit run --all-files                    # run manually
 
 | Workflow | Trigger | Jobs |
 |----------|---------|------|
-| `ci.yml` | push/PR to `main` | lint, test-unit (coverage gate ≥80%), test-integration, security |
+| `ci.yml` | push/PR to `main` | lint, test-unit (coverage gate ≥80%), security |
 | `docker.yml` | tag `v*`, CI success on `main` | build-and-push (amd64+arm64), Trivy scan |
 
 Dependabot (`dependabot.yml`) opens weekly PRs for pip, GitHub Actions, and Docker base image updates.
@@ -374,7 +374,7 @@ Every test is tagged with exactly one marker:
 | `unit` | Mocked, no network I/O. Fast (~0.3 s total). | `pytest -m unit` |
 | `integration` | Calls live Open-Meteo APIs. Requires internet. | `pytest -m integration` |
 
-CI gates coverage on `unit` only. `integration` runs as a separate advisory job.
+CI gates coverage on `unit` only. Integration tests are not run in CI — execute locally with `pytest -m integration` (requires internet).
 
 | Test File | Markers | Scope |
 |-----------|---------|-------|

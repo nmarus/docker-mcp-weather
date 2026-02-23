@@ -15,7 +15,7 @@ pyproject.toml                       # Ruff linting configuration
 requirements.txt                     # Runtime deps: httpx, mcp[cli], starlette, uvicorn
 requirements-dev.txt                 # Dev deps: ruff, pytest, pytest-asyncio, pytest-cov, bandit, safety
 .pre-commit-config.yaml              # Pre-commit hooks: trailing-whitespace, ruff, ruff-format
-.github/workflows/ci.yml             # CI: lint, unit tests (with coverage gate), integration tests, security scan
+.github/workflows/ci.yml             # CI: lint, unit tests (with coverage gate), security scan
 .github/workflows/docker.yml         # Docker: multi-platform build + push to GHCR + Trivy scan
 .github/dependabot.yml               # Dependabot: weekly pip, actions, docker updates
 .github/CODEOWNERS                   # Code ownership: @nmarus owns all paths

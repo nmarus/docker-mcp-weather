@@ -64,7 +64,7 @@ A requirement is set to **"Complete"** when it is:
 | REQ-036 | Logging integrates with Docker Enterprise and Kubernetes logging via stdout and metadata conventions | None | Planned | V1.1 |
 | REQ-037 | Logging integrates with common enterprise third-party solutions (e.g., Splunk, ELK/Elastic, Datadog) via optional configuration | None | Planned | V1.1 |
 | REQ-038 | Python source code passes Ruff linting with project-defined rules and configuration | Required | Complete | V1.0 |
-| REQ-039 | Automated CI pipeline runs lint, unit tests (with ≥80% coverage gate), integration tests, and security scan on every push and PR to `main` | Required | Complete | V1.1 |
+| REQ-039 | Automated CI pipeline runs lint, unit tests (with ≥80% coverage gate), and security scan on every push and PR to `main` | Required | Complete | V1.1 |
 | REQ-040 | Docker image is automatically built and published to GHCR for `linux/amd64` and `linux/arm64` on CI success | Required | Complete | V1.1 |
 | REQ-041 | Published Docker image is scanned for CRITICAL and HIGH CVEs and results are visible in the GitHub Security tab | Required | Complete | V1.1 |
 | REQ-042 | Docker runtime stage runs as a non-root user (uid 1001) to limit container attack surface | Required | Complete | V1.1 |

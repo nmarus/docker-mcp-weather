@@ -224,13 +224,13 @@ City '{name}' not found. Try including a country code, e.g. 'Paris, FR' or 'Lond
 
 **Decision:** Tag every test with either `@pytest.mark.unit` (mocked, no I/O) or `@pytest.mark.integration` (live Open-Meteo API), enforced via `--strict-markers` in `pyproject.toml`.
 
-**Rationale:** Unit tests run in ~0.3 s and are safe for every commit; integration tests require internet and take several seconds. Separating them lets CI gate coverage on the deterministic unit suite while still running integration tests as a separate job. `--strict-markers` prevents untagged tests from accumulating silently.
+**Rationale:** Unit tests run in ~0.3 s and are safe for every commit; integration tests require internet access and take several seconds. Separating them lets CI gate coverage on the deterministic unit suite while integration tests are run locally only. `--strict-markers` prevents untagged tests from accumulating silently.
 
 ### Decision 13: GitHub Actions CI/CD Pipeline
 
-**Decision:** Implement four parallel CI jobs (lint, unit tests with coverage gate, integration tests, security scan) and a separate Docker build/push workflow gated on CI success.
+**Decision:** Implement three parallel CI jobs (lint, unit tests with coverage gate, security scan) and a separate Docker build/push workflow gated on CI success.
 
-**Rationale:** Parallel jobs maximize feedback speed. Coverage is gated only on the unit job (deterministic); integration tests are advisory. The Docker workflow uses `workflow_run` to block image publishing until CI passes on `main`, while tag pushes bypass the gate (tags are already validated commits). Multi-platform builds use QEMU emulation for `linux/arm64`.
+**Rationale:** Parallel jobs maximize feedback speed. Coverage is gated only on the unit job (deterministic). Integration tests are excluded from CI — they call live Open-Meteo APIs not accessible from GitHub Actions runners; run locally with `pytest -m integration`. The Docker workflow uses `workflow_run` to block image publishing until CI passes on `main`, while tag pushes bypass the gate (tags are already validated commits). Multi-platform builds use QEMU emulation for `linux/arm64`.
 
 ### Decision 14: Pre-Commit Hooks for Local Dev Ergonomics
 
