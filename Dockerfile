@@ -1,11 +1,11 @@
 # Stage 1: builder — install Python dependencies
-FROM python:3.12-slim AS builder
+FROM python:3.14-slim AS builder
 WORKDIR /build
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
 # Stage 2: runtime — minimal image with only app code and installed packages
-FROM python:3.12-slim
+FROM python:3.14-slim
 WORKDIR /app
 
 # Install curl for HEALTHCHECK (not included in python:3.12-slim by default)
