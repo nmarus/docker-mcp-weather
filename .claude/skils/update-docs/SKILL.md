@@ -8,7 +8,7 @@ description: Updates project documentation to reflect current code state. Use wh
 ## Goal
 Bring all project documentation in sync with the current state of the codebase.
 
-## Step 1 — Assess What Changed
+## Step 1 - Assess What Changed
 Run the following to understand scope:
 ```
 git diff --name-only HEAD~1  # files changed in last commit
@@ -17,20 +17,19 @@ git log --oneline -5         # recent commit history
 ```
 If `$ARGUMENTS` is provided, treat it as a description of what changed and use it to focus the update. Otherwise infer from git output.
 
-## Step 2 — Read Before Writing
-Before editing any doc, read its current contents. Never overwrite — only update the sections affected by recent changes.
+## Step 2 - Read Before Writing
+Before editing any doc, read its current contents. Never overwrite - only update the sections affected by recent changes.
 
 Read in this order:
-1. `CLAUDE.md` — commands, gotchas, directory structure, conventions
-2. `README.md` — setup, usage, features, env vars
-3. `docs/DESIGN.md` — design related details
-4. `docs/ARCHITECTURE.md` — architectural related details
-5. `docs/REQUIREMENTS.md` — functional scope and behavior
-6. `docs/specs/<feature>.md` — any spec matching changed files
+1. `.claude/CLAUDE.md` - commands, gotchas, directory structure, conventions
+2. `README.md` - setup, usage, features, env vars
+3. `docs/DESIGN.md` - proposed design decisions, and details 
+4. `docs/ARCHITECTURE.md` - implemented architecture
+5. `docs/REQUIREMENTS.md` - functional requirements, status, and priority
 
-## Step 3 — Update Each Doc
+## Step 3 - Update Each Doc
 
-### CLAUDE.md
+### .claude/CLAUDE.md
 Update if any of the following changed:
 - Build, test, lint, or deploy commands
 - Directory structure or key file locations
@@ -45,18 +44,18 @@ Update if any of the following changed:
 - Feature descriptions visible to users or contributors
 
 ### docs/
-- `DESIGN.md` — update if design related details have changed
-- `ARCHITECTURE.md` — update if architectural related details have changed
-- `REQUIREMENTS.md` — update if feature scope or behavior changed
-- `specs/<feature>.md` — update the relevant spec file; create one if a new significant feature was added and no spec exists
+- `DESIGN.md` - update when design related details have changes
+- `ARCHITECTURE.md` - update when implemented architecture changes
+- `REQUIREMENTS.md` - update when functional requirements, status, or priority changes
+- `specs/<feature>.md` - update the relevant spec file; create one if a new significant feature was added and no spec exists
 
-## Step 4 — Report
+## Step 4 - Report
 After completing updates, output a summary:
 - Which files were updated and what changed
 - Which files were reviewed but needed no changes
-- Any gaps found (missing docs, undocumented features, stale sections) — list as recommendations, do not auto-fix without confirmation
+- Any gaps found (missing docs, undocumented features, stale sections) - list as recommendations, do not auto-fix without confirmation
 
 ## Rules
-- Do not rewrite docs wholesale — make targeted updates to affected sections only
+- Do not rewrite docs wholesale - make targeted updates to affected sections only
 - If a section requires significant restructuring, flag it and ask before proceeding
 - If git history is unavailable or if changes are not detectable, ask the user if full repository evaluation should be done to define updates

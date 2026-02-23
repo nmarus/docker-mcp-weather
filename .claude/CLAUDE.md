@@ -26,7 +26,7 @@ docker run -d -p 8000:8000 mcp-weather
 ## Architecture
 
 ```
-main.py                         # Entry point — runs uvicorn with src/server/app.py:app
+main.py                         # Entry point - runs uvicorn with src/server/app.py:app
 src/server/app.py               # Starlette ASGI app; mounts FastMCP at POST /mcp, adds GET /health
 src/server/mcp_handler.py       # FastMCP instance; registers tool functions as MCP tools
 src/tools/current_weather.py    # get_current_weather tool logic
@@ -39,10 +39,10 @@ src/wmo_codes.py                # WMO weather code → human-readable descriptio
 **Request flow:** MCP JSON-RPC POST → FastMCP dispatch → tool function → geocoder (city→lat/lon) → weather API → formatted string response.
 
 **Key design decisions:**
-- FastMCP is configured with `stateless_http=True` and `json_response=True` — no SSE streaming, pure JSON responses.
+- FastMCP is configured with `stateless_http=True` and `json_response=True` - no SSE streaming, pure JSON responses.
 - The `/health` route is inserted at index 0 in Starlette's route list to ensure it matches before `/mcp`.
 - Docker `HEALTHCHECK` hardcodes port 8000; the `PORT` env var does not affect it (Docker limitation).
-- FastMCP auto-enables DNS rebinding protection when `host="127.0.0.1"` (its default), allowing only `localhost:*`, `127.0.0.1:*`, `[::1]:*`. The Host header must include a port — plain `localhost` is rejected with HTTP 421. Tests using `TestClient` must use `base_url="http://localhost:8000"` (with port).
+- FastMCP auto-enables DNS rebinding protection when `host="127.0.0.1"` (its default), allowing only `localhost:*`, `127.0.0.1:*`, `[::1]:*`. The Host header must include a port - plain `localhost` is rejected with HTTP 421. Tests using `TestClient` must use `base_url="http://localhost:8000"` (with port).
 
 ## MCP Endpoint
 

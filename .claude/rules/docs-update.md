@@ -5,11 +5,10 @@
 - If a doc update requires significant rewriting, flag it and ask rather than rewriting independently.
 - If documentation updates are deferred, update `.claude/plan.md` with task.
 
-## Locations:
-- `README.md` — setup, usage, env vars, feature descriptions
-- `docs/REQUIREMENTS.md` — if scope or behavior changed
-- `docs/ARCHITECTURE.md` — if architectural related details have changed
-- `docs/DESIGN.md` — if design related details have changed
-- `docs/specs/<feature>.md` — if feature behavior changed; create if new feature added
-- `CLAUDE.md` — commands, gotchas, conventions, directory structure
-- `.claude/plan.md` — append session note: what changed, what remains
+## Locations and when to update:
+- `README.md` - when setup, usage, env vars, feature descriptions or other changes that effect user implementation
+- `docs/REQUIREMENTS.md` - when functional requirements, status, or priority changes
+- `docs/DESIGN.md` - when design related details have changes
+- `docs/ARCHITECTURE.md` - when implemented architecture changes
+- `.claude/CLAUDE.md` - when the project's technical landscape changes, or when Claude makes mistakes due to outdated context. 
+- `.claude/plan.md` - when task status or session notes change
