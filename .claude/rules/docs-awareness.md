@@ -7,6 +7,6 @@ Before starting tasks involving architecture, APIs, data models, or feature desi
 - `docs/ARCHITECTURE.md` - implemented architecture
 - `README.md` - setup, usage, public-facing overview
 - `.claude/CLAUDE.md` - project rules, commands, conventions
-- `.claude/plan.md` - current task status and session notes
+- `.claude/plan.md` - current task status and session notes (optional)
 
 If docs conflict with code, flag the discrepancy. If docs are missing for an area being changed, note the gap.
