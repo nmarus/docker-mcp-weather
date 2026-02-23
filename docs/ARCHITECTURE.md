@@ -272,12 +272,12 @@ Both services are free with no API key requirement. Network access from the cont
 
 ```dockerfile
 # Stage 1: install dependencies (cached layer)
-FROM python:3.12-slim AS builder
+FROM python:3.14-slim AS builder
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
 # Stage 2: runtime (only app code + installed packages)
-FROM python:3.12-slim
+FROM python:3.14-slim
 RUN apt-get install -y curl          # for HEALTHCHECK
 RUN groupadd --gid 1001 appgroup \
     && useradd --uid 1001 --gid 1001 --no-create-home --shell /bin/false appuser

@@ -24,11 +24,11 @@
 
 ## Technology Choices
 
-### Language: Python 3.12
+### Language: Python 3.14
 
 Python was chosen over alternatives (Node.js, Rust) because:
 - The official MCP SDK (`mcp`) is first-class in Python with the `FastMCP` decorator API, minimizing boilerplate.
-- `python:3.12-slim` produces a ~150–200 MB image with good dependency compatibility (avoids Alpine's build issues).
+- `python:3.14-slim` produces a ~150–200 MB image with good dependency compatibility (avoids Alpine's build issues).
 - Async support (`asyncio` / `httpx`) matches the async-first patterns required by ASGI and FastMCP.
 
 ### MCP Library: FastMCP (`mcp[cli] >= 1.0.0`)
@@ -212,7 +212,7 @@ City '{name}' not found. Try including a country code, e.g. 'Paris, FR' or 'Lond
 
 **Decision:** Use Ruff (configured in `pyproject.toml`) as the single linting and import-sorting tool.
 
-**Rationale:** Ruff enforces the code style already in use (Google docstrings, type hints, import order, Python 3.12 idioms) with a single fast tool. It replaces flake8, isort, and pyupgrade in one binary. Configuring it in `pyproject.toml` keeps all project metadata in one place and makes the rules explicit and reviewable. Dev-only dependency lives in `requirements-dev.txt` and is not included in the production Docker image.
+**Rationale:** Ruff enforces the code style already in use (Google docstrings, type hints, import order, Python 3.14 idioms) with a single fast tool. It replaces flake8, isort, and pyupgrade in one binary. Configuring it in `pyproject.toml` keeps all project metadata in one place and makes the rules explicit and reviewable. Dev-only dependency lives in `requirements-dev.txt` and is not included in the production Docker image.
 
 ### Decision 11: Non-Root User in Docker Runtime Stage
 

@@ -8,7 +8,7 @@ RUN pip install --no-cache-dir -r requirements.txt
 FROM python:3.14-slim
 WORKDIR /app
 
-# Install curl for HEALTHCHECK (not included in python:3.12-slim by default)
+# Install curl for HEALTHCHECK (not included in python:3.14-slim by default)
 RUN apt-get update && apt-get install -y --no-install-recommends curl \
     && rm -rf /var/lib/apt/lists/*
 
@@ -17,8 +17,8 @@ RUN groupadd --gid 1001 appgroup \
     && useradd --uid 1001 --gid 1001 --no-create-home --shell /bin/false appuser
 
 # Copy installed Python packages from builder (avoids reinstalling in runtime)
-COPY --from=builder /usr/local/lib/python3.12/site-packages \
-     /usr/local/lib/python3.12/site-packages
+COPY --from=builder /usr/local/lib/python3.14/site-packages \
+     /usr/local/lib/python3.14/site-packages
 # Copy uvicorn and other installed binaries from builder
 COPY --from=builder /usr/local/bin/uvicorn /usr/local/bin/uvicorn
 
