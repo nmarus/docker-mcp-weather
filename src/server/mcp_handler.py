@@ -11,6 +11,7 @@ Exports:
 """
 
 from mcp.server.fastmcp import FastMCP
+
 from src.tools.current_weather import get_current_weather as _get_current_weather
 from src.tools.forecast import get_forecast as _get_forecast
 

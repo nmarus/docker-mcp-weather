@@ -9,15 +9,15 @@ Returns:
 """
 
 import httpx
-from typing import Optional
 
 GEOCODING_URL = "https://geocoding-api.open-meteo.com/v1/search"
 TIMEOUT = httpx.Timeout(connect=5.0, read=10.0, write=5.0, pool=5.0)
 
+
 async def geocode_location(
     city: str,
-    region: Optional[str] = None,
-    country_code: Optional[str] = None,
+    region: str | None = None,
+    country_code: str | None = None,
 ) -> dict | None:
     """Resolve a city name (with optional region and country) to location metadata.
 
@@ -52,7 +52,8 @@ async def geocode_location(
         if region:
             region_lower = region.strip().lower()
             results = [
-                r for r in results
+                r
+                for r in results
                 if r.get("admin1", "").strip().lower() == region_lower
             ]
 

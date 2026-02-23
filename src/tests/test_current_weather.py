@@ -10,8 +10,10 @@ Mock fixtures:
     MOCK_WEATHER  — fixed weather readings used for deterministic assertions
 """
 
-import pytest
 from unittest.mock import AsyncMock, patch
+
+import pytest
+
 from src.tools.current_weather import get_current_weather
 
 MOCK_LOCATION = {
@@ -36,6 +38,7 @@ MOCK_WEATHER = {
 # ---------------------------------------------------------------------------
 # Integration tests (live API)
 # ---------------------------------------------------------------------------
+
 
 @pytest.mark.asyncio
 async def test_get_current_weather_returns_string():
@@ -86,10 +89,13 @@ async def test_get_current_weather_output_includes_postcode():
 # Unit tests (mocked)
 # ---------------------------------------------------------------------------
 
+
 @pytest.mark.asyncio
 async def test_get_current_weather_unknown_city_returns_error():
     """geocode_location returning None produces a user-readable 'not found' string."""
-    with patch("src.tools.current_weather.geocode_location", new=AsyncMock(return_value=None)):
+    with patch(
+        "src.tools.current_weather.geocode_location", new=AsyncMock(return_value=None)
+    ):
         result = await get_current_weather("xyznotacity")
     assert "not found" in result.lower()
     assert "xyznotacity" in result
@@ -98,8 +104,16 @@ async def test_get_current_weather_unknown_city_returns_error():
 @pytest.mark.asyncio
 async def test_get_current_weather_api_error_returns_error():
     """RuntimeError from fetch_current_weather is caught and returned as a string."""
-    with patch("src.tools.current_weather.geocode_location", new=AsyncMock(return_value=MOCK_LOCATION)), \
-         patch("src.tools.current_weather.fetch_current_weather", new=AsyncMock(side_effect=RuntimeError("API down"))):
+    with (
+        patch(
+            "src.tools.current_weather.geocode_location",
+            new=AsyncMock(return_value=MOCK_LOCATION),
+        ),
+        patch(
+            "src.tools.current_weather.fetch_current_weather",
+            new=AsyncMock(side_effect=RuntimeError("API down")),
+        ),
+    ):
         result = await get_current_weather("Athens")
     assert "Could not retrieve weather" in result
     assert "Athens" in result
@@ -108,8 +122,16 @@ async def test_get_current_weather_api_error_returns_error():
 @pytest.mark.asyncio
 async def test_get_current_weather_fahrenheit_conversion():
     """Celsius-to-Fahrenheit conversion is correct: 12.5°C → 54.5°F."""
-    with patch("src.tools.current_weather.geocode_location", new=AsyncMock(return_value=MOCK_LOCATION)), \
-         patch("src.tools.current_weather.fetch_current_weather", new=AsyncMock(return_value=MOCK_WEATHER)):
+    with (
+        patch(
+            "src.tools.current_weather.geocode_location",
+            new=AsyncMock(return_value=MOCK_LOCATION),
+        ),
+        patch(
+            "src.tools.current_weather.fetch_current_weather",
+            new=AsyncMock(return_value=MOCK_WEATHER),
+        ),
+    ):
         result = await get_current_weather("Athens")
     assert "12.5°C" in result
     assert "54.5°F" in result
@@ -118,8 +140,16 @@ async def test_get_current_weather_fahrenheit_conversion():
 @pytest.mark.asyncio
 async def test_get_current_weather_feels_like_conversion():
     """Feels-like is also converted: MOCK_WEATHER apparent_temperature 10.0°C → 50.0°F."""
-    with patch("src.tools.current_weather.geocode_location", new=AsyncMock(return_value=MOCK_LOCATION)), \
-         patch("src.tools.current_weather.fetch_current_weather", new=AsyncMock(return_value=MOCK_WEATHER)):
+    with (
+        patch(
+            "src.tools.current_weather.geocode_location",
+            new=AsyncMock(return_value=MOCK_LOCATION),
+        ),
+        patch(
+            "src.tools.current_weather.fetch_current_weather",
+            new=AsyncMock(return_value=MOCK_WEATHER),
+        ),
+    ):
         result = await get_current_weather("Athens")
     assert "10.0°C" in result
     assert "50.0°F" in result
@@ -128,8 +158,16 @@ async def test_get_current_weather_feels_like_conversion():
 @pytest.mark.asyncio
 async def test_get_current_weather_location_header():
     """Location header uses city, region, country, and postcode from geocoder."""
-    with patch("src.tools.current_weather.geocode_location", new=AsyncMock(return_value=MOCK_LOCATION)), \
-         patch("src.tools.current_weather.fetch_current_weather", new=AsyncMock(return_value=MOCK_WEATHER)):
+    with (
+        patch(
+            "src.tools.current_weather.geocode_location",
+            new=AsyncMock(return_value=MOCK_LOCATION),
+        ),
+        patch(
+            "src.tools.current_weather.fetch_current_weather",
+            new=AsyncMock(return_value=MOCK_WEATHER),
+        ),
+    ):
         result = await get_current_weather("Athens")
     assert result.startswith("Weather for Athens, Georgia, United States, 30601:")
 
@@ -138,7 +176,15 @@ async def test_get_current_weather_location_header():
 async def test_get_current_weather_wmo_fallback_for_unmapped_code():
     """Weather codes not in WMO_CODES map produce 'Unknown conditions'."""
     unknown_code_weather = {**MOCK_WEATHER, "weather_code": 9999}
-    with patch("src.tools.current_weather.geocode_location", new=AsyncMock(return_value=MOCK_LOCATION)), \
-         patch("src.tools.current_weather.fetch_current_weather", new=AsyncMock(return_value=unknown_code_weather)):
+    with (
+        patch(
+            "src.tools.current_weather.geocode_location",
+            new=AsyncMock(return_value=MOCK_LOCATION),
+        ),
+        patch(
+            "src.tools.current_weather.fetch_current_weather",
+            new=AsyncMock(return_value=unknown_code_weather),
+        ),
+    ):
         result = await get_current_weather("Athens")
     assert "Unknown conditions" in result

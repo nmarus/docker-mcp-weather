@@ -18,7 +18,7 @@ A requirement is set to **"Complete"** when it is:
 - Reflected in Project Architecture document (`docs/ARCHITECTURE.md`)
 - Considered in Project README document (`README.md`)
 - Implemented in code (`src/`)
-- Covered by Test cases (`src/tests/`)
+- Covered by automated tests (`src/tests/`), or where automated testing is not practical, verified by an equivalent objective mechanism documented in the traceability table
 
 ---
 
@@ -63,6 +63,7 @@ A requirement is set to **"Complete"** when it is:
 | REQ-035 | Logging integrates with Azure logging systems (e.g., Azure Monitor/Log Analytics) via optional configuration | None | Planned | V1.1 |
 | REQ-036 | Logging integrates with Docker Enterprise and Kubernetes logging via stdout and metadata conventions | None | Planned | V1.1 |
 | REQ-037 | Logging integrates with common enterprise third-party solutions (e.g., Splunk, ELK/Elastic, Datadog) via optional configuration | None | Planned | V1.1 |
+| REQ-038 | Python source code passes Ruff linting with project-defined rules and configuration | Required | Complete | V1.0 |
 
 ---
 
@@ -145,6 +146,7 @@ A requirement is set to **"Complete"** when it is:
 | REQ-007 – REQ-016 | `src/tools/`, `src/clients/`, `src/wmo_codes.py` |
 | REQ-017 – REQ-021 | `Dockerfile`, `src/server/app.py` |
 | REQ-022 – REQ-025 | `src/server/app.py`, `src/server/mcp_handler.py`, `src/clients/` |
+| REQ-038 | `pyproject.toml`, `requirements-dev.txt` — verified by `ruff check src/` and `ruff format --check src/` (automated testing not applicable for linting tooling) |
 
-**V1.0 Coverage:** 25 requirements defined — 21 complete — 4 planned.
+**V1.0 Coverage:** 26 requirements defined — 22 complete — 4 planned.
 **V1.1 Coverage:** 12 requirements defined — 0 complete — 12 planned.

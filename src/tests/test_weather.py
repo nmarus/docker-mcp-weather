@@ -7,9 +7,11 @@ making network calls.
 Coordinates used in integration tests: Alpharetta, GA (34.109, -84.020).
 """
 
-import pytest
-import httpx
 from unittest.mock import AsyncMock, MagicMock, patch
+
+import httpx
+import pytest
+
 from src.clients.weather import fetch_current_weather, fetch_hourly_forecast
 
 # Alpharetta, GA — stable location used across all integration tests
@@ -28,6 +30,7 @@ def _make_mock_client(side_effect):
 # ---------------------------------------------------------------------------
 # fetch_current_weather — integration tests (live API)
 # ---------------------------------------------------------------------------
+
 
 @pytest.mark.asyncio
 async def test_fetch_current_weather_returns_required_keys():
@@ -79,6 +82,7 @@ async def test_fetch_current_weather_weather_code_non_negative():
 # fetch_current_weather — unit tests (mocked)
 # ---------------------------------------------------------------------------
 
+
 @pytest.mark.asyncio
 async def test_fetch_current_weather_raises_on_timeout():
     """TimeoutException from httpx is re-raised as RuntimeError."""
@@ -95,7 +99,9 @@ async def test_fetch_current_weather_raises_on_http_error():
         mock_request = httpx.Request("GET", "https://example.com")
         mock_response = httpx.Response(500, request=mock_request)
         mock_cls.return_value = _make_mock_client(
-            httpx.HTTPStatusError("server error", request=mock_request, response=mock_response)
+            httpx.HTTPStatusError(
+                "server error", request=mock_request, response=mock_response
+            )
         )
         with pytest.raises(RuntimeError, match="Weather API error"):
             await fetch_current_weather(LAT, LON)
@@ -104,6 +110,7 @@ async def test_fetch_current_weather_raises_on_http_error():
 # ---------------------------------------------------------------------------
 # fetch_hourly_forecast — integration tests (live API)
 # ---------------------------------------------------------------------------
+
 
 @pytest.mark.asyncio
 async def test_fetch_hourly_forecast_top_level_keys():
@@ -152,6 +159,7 @@ async def test_fetch_hourly_forecast_precipitation_in_range():
 # fetch_hourly_forecast — unit tests (mocked)
 # ---------------------------------------------------------------------------
 
+
 @pytest.mark.asyncio
 async def test_fetch_hourly_forecast_raises_on_timeout():
     """TimeoutException from httpx is re-raised as RuntimeError."""
@@ -168,7 +176,9 @@ async def test_fetch_hourly_forecast_raises_on_http_error():
         mock_request = httpx.Request("GET", "https://example.com")
         mock_response = httpx.Response(500, request=mock_request)
         mock_cls.return_value = _make_mock_client(
-            httpx.HTTPStatusError("server error", request=mock_request, response=mock_response)
+            httpx.HTTPStatusError(
+                "server error", request=mock_request, response=mock_response
+            )
         )
         with pytest.raises(RuntimeError, match="Weather API error"):
             await fetch_hourly_forecast(LAT, LON)

@@ -25,6 +25,7 @@ import httpx
 FORECAST_BASE_URL = "https://api.open-meteo.com/v1/forecast"
 TIMEOUT = httpx.Timeout(connect=5.0, read=10.0, write=5.0, pool=5.0)
 
+
 async def fetch_current_weather(lat: float, lon: float) -> dict:
     """Fetch current weather conditions for the given coordinates.
 
@@ -46,7 +47,10 @@ async def fetch_current_weather(lat: float, lon: float) -> dict:
                 params={
                     "latitude": lat,
                     "longitude": lon,
-                    "current": "temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m",
+                    "current": (
+                        "temperature_2m,relative_humidity_2m,"
+                        "apparent_temperature,weather_code,wind_speed_10m"
+                    ),
                 },
             )
             response.raise_for_status()
@@ -81,7 +85,10 @@ async def fetch_hourly_forecast(lat: float, lon: float) -> dict:
                 params={
                     "latitude": lat,
                     "longitude": lon,
-                    "hourly": "temperature_2m,precipitation_probability,weather_code,wind_speed_10m",
+                    "hourly": (
+                        "temperature_2m,precipitation_probability,"
+                        "weather_code,wind_speed_10m"
+                    ),
                     "forecast_hours": 24,
                     "timezone": "auto",
                 },

@@ -208,6 +208,12 @@ City '{name}' not found. Try including a country code, e.g. 'Paris, FR' or 'Lond
 
 **Rationale:** JSON logs are the standard for container platforms and enterprise log pipelines.
 
+### Decision 10: Ruff as the Python Linter
+
+**Decision:** Use Ruff (configured in `pyproject.toml`) as the single linting and import-sorting tool.
+
+**Rationale:** Ruff enforces the code style already in use (Google docstrings, type hints, import order, Python 3.12 idioms) with a single fast tool. It replaces flake8, isort, and pyupgrade in one binary. Configuring it in `pyproject.toml` keeps all project metadata in one place and makes the rules explicit and reviewable. Dev-only dependency lives in `requirements-dev.txt` and is not included in the production Docker image.
+
 ---
 
 ## Error Handling Strategy

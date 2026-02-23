@@ -24,6 +24,7 @@ from src.clients.geocoder import geocode_location
 from src.clients.weather import fetch_current_weather
 from src.wmo_codes import WMO_CODES
 
+
 async def get_current_weather(
     city: str,
     region: str | None = None,
@@ -50,7 +51,9 @@ async def get_current_weather(
         )
 
     try:
-        weather = await fetch_current_weather(location["latitude"], location["longitude"])
+        weather = await fetch_current_weather(
+            location["latitude"], location["longitude"]
+        )
     except RuntimeError as e:
         return f"Could not retrieve weather for '{city}': {e}"
 
@@ -61,7 +64,8 @@ async def get_current_weather(
     condition = WMO_CODES.get(weather["weather_code"], "Unknown conditions")
 
     return (
-        f"Weather for {location['city']}, {location['region']}, {location['country']}, {location['postcode']}:\n"
+        f"Weather for {location['city']}, {location['region']}, "
+        f"{location['country']}, {location['postcode']}:\n"
         f"Temperature: {celsius}°C / {fahrenheit}°F\n"
         f"Feels like: {feels_like_c}°C / {feels_like_f}°F\n"
         f"Humidity: {weather['relative_humidity_2m']}%\n"

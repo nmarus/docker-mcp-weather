@@ -10,8 +10,10 @@ Mock fixtures:
     MOCK_FORECAST — 24-hour forecast with deterministic values for assertions
 """
 
-import pytest
 from unittest.mock import AsyncMock, patch
+
+import pytest
+
 from src.tools.forecast import get_forecast
 
 MOCK_LOCATION = {
@@ -41,6 +43,7 @@ MOCK_FORECAST = {
 # ---------------------------------------------------------------------------
 # Integration tests (live API)
 # ---------------------------------------------------------------------------
+
 
 @pytest.mark.asyncio
 async def test_get_forecast_returns_string():
@@ -86,6 +89,7 @@ async def test_get_forecast_city_only():
 # Unit tests (mocked)
 # ---------------------------------------------------------------------------
 
+
 @pytest.mark.asyncio
 async def test_get_forecast_unknown_city_returns_error():
     """geocode_location returning None produces a user-readable 'not found' string."""
@@ -98,8 +102,16 @@ async def test_get_forecast_unknown_city_returns_error():
 @pytest.mark.asyncio
 async def test_get_forecast_api_error_returns_error():
     """RuntimeError from fetch_hourly_forecast is caught and returned as a string."""
-    with patch("src.tools.forecast.geocode_location", new=AsyncMock(return_value=MOCK_LOCATION)), \
-         patch("src.tools.forecast.fetch_hourly_forecast", new=AsyncMock(side_effect=RuntimeError("API down"))):
+    with (
+        patch(
+            "src.tools.forecast.geocode_location",
+            new=AsyncMock(return_value=MOCK_LOCATION),
+        ),
+        patch(
+            "src.tools.forecast.fetch_hourly_forecast",
+            new=AsyncMock(side_effect=RuntimeError("API down")),
+        ),
+    ):
         result = await get_forecast("Athens")
     assert "Could not retrieve forecast" in result
     assert "Athens" in result
@@ -108,17 +120,35 @@ async def test_get_forecast_api_error_returns_error():
 @pytest.mark.asyncio
 async def test_get_forecast_location_header():
     """Header line uses city, region, country, and postcode from the geocoder."""
-    with patch("src.tools.forecast.geocode_location", new=AsyncMock(return_value=MOCK_LOCATION)), \
-         patch("src.tools.forecast.fetch_hourly_forecast", new=AsyncMock(return_value=MOCK_FORECAST)):
+    with (
+        patch(
+            "src.tools.forecast.geocode_location",
+            new=AsyncMock(return_value=MOCK_LOCATION),
+        ),
+        patch(
+            "src.tools.forecast.fetch_hourly_forecast",
+            new=AsyncMock(return_value=MOCK_FORECAST),
+        ),
+    ):
         result = await get_forecast("Athens")
-    assert result.startswith("24-Hour Forecast for Athens, Georgia, United States, 30601:")
+    assert result.startswith(
+        "24-Hour Forecast for Athens, Georgia, United States, 30601:"
+    )
 
 
 @pytest.mark.asyncio
 async def test_get_forecast_exactly_24_hourly_lines():
     """Exactly 24 data lines follow the header (one per forecast hour)."""
-    with patch("src.tools.forecast.geocode_location", new=AsyncMock(return_value=MOCK_LOCATION)), \
-         patch("src.tools.forecast.fetch_hourly_forecast", new=AsyncMock(return_value=MOCK_FORECAST)):
+    with (
+        patch(
+            "src.tools.forecast.geocode_location",
+            new=AsyncMock(return_value=MOCK_LOCATION),
+        ),
+        patch(
+            "src.tools.forecast.fetch_hourly_forecast",
+            new=AsyncMock(return_value=MOCK_FORECAST),
+        ),
+    ):
         result = await get_forecast("Athens")
     lines = result.splitlines()
     assert len(lines) == 25  # 1 header + 24 entries
@@ -127,8 +157,16 @@ async def test_get_forecast_exactly_24_hourly_lines():
 @pytest.mark.asyncio
 async def test_get_forecast_timezone_label_in_lines():
     """Timezone abbreviation from the API is embedded in every hourly line."""
-    with patch("src.tools.forecast.geocode_location", new=AsyncMock(return_value=MOCK_LOCATION)), \
-         patch("src.tools.forecast.fetch_hourly_forecast", new=AsyncMock(return_value=MOCK_FORECAST)):
+    with (
+        patch(
+            "src.tools.forecast.geocode_location",
+            new=AsyncMock(return_value=MOCK_LOCATION),
+        ),
+        patch(
+            "src.tools.forecast.fetch_hourly_forecast",
+            new=AsyncMock(return_value=MOCK_FORECAST),
+        ),
+    ):
         result = await get_forecast("Athens")
     for line in result.splitlines()[1:]:
         assert "EST" in line
@@ -137,8 +175,16 @@ async def test_get_forecast_timezone_label_in_lines():
 @pytest.mark.asyncio
 async def test_get_forecast_fahrenheit_conversion():
     """Temperature at hour 0 is 10.0°C — converted to 50.0°F in the output line."""
-    with patch("src.tools.forecast.geocode_location", new=AsyncMock(return_value=MOCK_LOCATION)), \
-         patch("src.tools.forecast.fetch_hourly_forecast", new=AsyncMock(return_value=MOCK_FORECAST)):
+    with (
+        patch(
+            "src.tools.forecast.geocode_location",
+            new=AsyncMock(return_value=MOCK_LOCATION),
+        ),
+        patch(
+            "src.tools.forecast.fetch_hourly_forecast",
+            new=AsyncMock(return_value=MOCK_FORECAST),
+        ),
+    ):
         result = await get_forecast("Athens")
     # First hourly line (index 1): temp is 10.0°C → 50.0°F
     first_hourly = result.splitlines()[1]
@@ -153,8 +199,16 @@ async def test_get_forecast_wmo_fallback_for_unmapped_code():
         **MOCK_FORECAST,
         "hourly": {**MOCK_FORECAST["hourly"], "weather_code": [9999] * 24},
     }
-    with patch("src.tools.forecast.geocode_location", new=AsyncMock(return_value=MOCK_LOCATION)), \
-         patch("src.tools.forecast.fetch_hourly_forecast", new=AsyncMock(return_value=unknown_forecast)):
+    with (
+        patch(
+            "src.tools.forecast.geocode_location",
+            new=AsyncMock(return_value=MOCK_LOCATION),
+        ),
+        patch(
+            "src.tools.forecast.fetch_hourly_forecast",
+            new=AsyncMock(return_value=unknown_forecast),
+        ),
+    ):
         result = await get_forecast("Athens")
     for line in result.splitlines()[1:]:
         assert "Unknown conditions" in line
@@ -167,10 +221,18 @@ async def test_get_forecast_precipitation_values_in_lines():
     MOCK_FORECAST precipitation cycles: 0, 5, 10, 15, 20, 0, 5, ... (5 * (h % 5))
     Hour 0 → 0%, hour 1 → 5%, hour 4 → 20%.
     """
-    with patch("src.tools.forecast.geocode_location", new=AsyncMock(return_value=MOCK_LOCATION)), \
-         patch("src.tools.forecast.fetch_hourly_forecast", new=AsyncMock(return_value=MOCK_FORECAST)):
+    with (
+        patch(
+            "src.tools.forecast.geocode_location",
+            new=AsyncMock(return_value=MOCK_LOCATION),
+        ),
+        patch(
+            "src.tools.forecast.fetch_hourly_forecast",
+            new=AsyncMock(return_value=MOCK_FORECAST),
+        ),
+    ):
         result = await get_forecast("Athens")
     lines = result.splitlines()
-    assert "Precip: 0%" in lines[1]   # hour 0: 5 * (0 % 5) = 0
-    assert "Precip: 5%" in lines[2]   # hour 1: 5 * (1 % 5) = 5
+    assert "Precip: 0%" in lines[1]  # hour 0: 5 * (0 % 5) = 0
+    assert "Precip: 5%" in lines[2]  # hour 1: 5 * (1 % 5) = 5
     assert "Precip: 20%" in lines[5]  # hour 4: 5 * (4 % 5) = 20

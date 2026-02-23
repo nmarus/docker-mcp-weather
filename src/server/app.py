@@ -10,6 +10,7 @@ Exports:
     app: Starlette ASGI application, ready for uvicorn.
 """
 
+from starlette.requests import Request
 from starlette.responses import JSONResponse
 from starlette.routing import Route
 
@@ -22,7 +23,7 @@ from src.server.mcp_handler import mcp
 app = mcp.streamable_http_app()
 
 
-async def health_check(request):
+async def health_check(request: Request) -> JSONResponse:
     """Health check endpoint for Docker HEALTHCHECK and orchestrators."""
     return JSONResponse({"status": "ok"}, status_code=200)
 

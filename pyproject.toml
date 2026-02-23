@@ -1,0 +1,28 @@
+[tool.ruff]
+target-version = "py312"
+line-length = 88
+
+[tool.ruff.lint]
+select = [
+    "E",     # pycodestyle errors
+    "W",     # pycodestyle warnings
+    "F",     # pyflakes
+    "I",     # isort
+    "N",     # pep8-naming
+    "D",     # pydocstyle (Google-style)
+    "UP",    # pyupgrade
+    "B",     # flake8-bugbear
+    "ANN",   # flake8-annotations (type hint enforcement)
+    "ASYNC", # flake8-async (async best practices)
+    "RUF",   # ruff-specific rules
+]
+ignore = [
+    "D203",  # one-blank-line-before-class (conflicts with D211)
+    "D213",  # multi-line-summary-second-line (conflicts with D212)
+]
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
+
+[tool.ruff.lint.per-file-ignores]
+"src/tests/**" = ["ANN", "D", "E501", "RUF002"]  # Relax annotations, docstrings, line length, and EN-dash in tests

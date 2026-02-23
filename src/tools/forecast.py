@@ -27,6 +27,7 @@ from src.clients.geocoder import geocode_location
 from src.clients.weather import fetch_hourly_forecast
 from src.wmo_codes import WMO_CODES
 
+
 async def get_forecast(
     city: str,
     region: str | None = None,
@@ -54,7 +55,9 @@ async def get_forecast(
         )
 
     try:
-        forecast_data = await fetch_hourly_forecast(location["latitude"], location["longitude"])
+        forecast_data = await fetch_hourly_forecast(
+            location["latitude"], location["longitude"]
+        )
     except RuntimeError as e:
         return f"Could not retrieve forecast for '{city}': {e}"
 
@@ -65,12 +68,18 @@ async def get_forecast(
     precips = hourly["precipitation_probability"]
     codes = hourly["weather_code"]
 
-    header = f"24-Hour Forecast for {location['city']}, {location['region']}, {location['country']}, {location['postcode']}:"
+    header = (
+        f"24-Hour Forecast for {location['city']}, {location['region']}, "
+        f"{location['country']}, {location['postcode']}:"
+    )
     entries = []
     for i in range(24):
         f_temp = round((temps[i] * 9 / 5) + 32, 1)
         condition = WMO_CODES.get(codes[i], "Unknown conditions")
-        line = f"{times[i]} {tz_abbr}: {temps[i]}°C/{f_temp}°F, Precip: {precips[i]}%, {condition}"
+        line = (
+            f"{times[i]} {tz_abbr}: {temps[i]}°C/{f_temp}°F, "
+            f"Precip: {precips[i]}%, {condition}"
+        )
         entries.append(line)
 
     return header + "\n" + "\n".join(entries)

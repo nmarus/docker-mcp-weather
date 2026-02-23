@@ -47,6 +47,15 @@ The MCP endpoint is available at `http://localhost:8000/mcp`.
 pytest src/tests/
 ```
 
+### Linting
+
+```bash
+pip install -r requirements-dev.txt
+ruff check src/          # check for lint errors
+ruff format --check src/ # check formatting without modifying
+ruff check --fix src/    # auto-fix fixable issues
+```
+
 ## Endpoints
 
 | Method | Path | Description |

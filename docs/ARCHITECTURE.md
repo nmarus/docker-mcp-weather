@@ -163,7 +163,9 @@ docker-mcp-weather/
 ├── main.py                       # Entry point: starts uvicorn on PORT (default 8000)
 ├── Dockerfile                    # Multi-stage build: builder + runtime stages
 ├── .dockerignore                 # Excludes .venv, __pycache__, .planning, etc.
-├── requirements.txt              # httpx, mcp[cli], starlette, uvicorn
+├── requirements.txt              # Runtime deps: httpx, mcp[cli], starlette, uvicorn
+├── requirements-dev.txt          # Dev deps: ruff, pytest, pytest-asyncio
+├── pyproject.toml                # Ruff linting configuration
 └── src/
     ├── __init__.py
     ├── wmo_codes.py              # WMO 4680 code → description static dict
@@ -286,6 +288,23 @@ CMD ["python -m uvicorn src.server.app:app --host 0.0.0.0 --port ${PORT:-8000}"]
 | Variable | Default | Scope |
 |----------|---------|-------|
 | `PORT` | `8000` | Uvicorn listen port (CMD shell expansion) |
+
+---
+
+## Dev Tooling
+
+### Linting — Ruff
+
+Ruff is the project linter and import sorter. It is configured in `pyproject.toml` and installed via `requirements-dev.txt` (not included in the production Docker image).
+
+```bash
+pip install -r requirements-dev.txt  # one-time setup
+ruff check src/          # check for lint errors
+ruff format --check src/ # check formatting without modifying
+ruff check --fix src/    # auto-fix fixable issues
+```
+
+Enabled rule sets: `E`, `W` (pycodestyle), `F` (pyflakes), `I` (isort), `N` (pep8-naming), `D` (pydocstyle, Google convention), `UP` (pyupgrade), `B` (bugbear), `ANN` (annotations), `ASYNC`, `RUF`. Annotation and docstring rules are relaxed in `src/tests/`.
 
 ---
 

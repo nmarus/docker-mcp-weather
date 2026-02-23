@@ -38,6 +38,12 @@ python main.py                  # Starts on port 8000 (override: PORT=9000 pytho
 pytest src/tests/               # All tests
 pytest src/tests/test_app.py    # Single test file
 
+# Linting (requires requirements-dev.txt)
+pip install -r requirements-dev.txt
+ruff check src/          # Check for lint errors
+ruff format --check src/ # Check formatting without modifying
+ruff check --fix src/    # Auto-fix fixable issues
+
 # Docker
 docker build -t mcp-weather .
 docker run -d -p 8000:8000 mcp-weather

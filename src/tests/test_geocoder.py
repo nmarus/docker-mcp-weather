@@ -6,12 +6,22 @@ logic (region case-sensitivity, country_code uppercasing, empty results)
 without making network calls.
 """
 
-import pytest
-import httpx
 from unittest.mock import AsyncMock, MagicMock, patch
+
+import httpx
+import pytest
+
 from src.clients.geocoder import geocode_location
 
-EXPECTED_KEYS = {"latitude", "longitude", "city", "region", "country", "country_code", "postcode"}
+EXPECTED_KEYS = {
+    "latitude",
+    "longitude",
+    "city",
+    "region",
+    "country",
+    "country_code",
+    "postcode",
+}
 
 
 def _mock_client_with_json(payload: dict):
@@ -29,6 +39,7 @@ def _mock_client_with_json(payload: dict):
 # ---------------------------------------------------------------------------
 # Integration tests (live API)
 # ---------------------------------------------------------------------------
+
 
 @pytest.mark.asyncio
 async def test_geocode_location_returns_expected_keys():
@@ -84,6 +95,7 @@ async def test_geocode_location_region_mismatch_returns_none():
 # Unit tests (mocked)
 # ---------------------------------------------------------------------------
 
+
 @pytest.mark.asyncio
 async def test_geocode_location_returns_none_on_timeout():
     """TimeoutException is caught and returns None (not re-raised)."""
@@ -108,7 +120,9 @@ async def test_geocode_location_returns_none_on_http_error():
         mock_client.__aenter__ = AsyncMock(return_value=mock_client)
         mock_client.__aexit__ = AsyncMock(return_value=False)
         mock_client.get = AsyncMock(
-            side_effect=httpx.HTTPStatusError("error", request=mock_request, response=mock_response_obj)
+            side_effect=httpx.HTTPStatusError(
+                "error", request=mock_request, response=mock_response_obj
+            )
         )
         mock_cls.return_value = mock_client
 

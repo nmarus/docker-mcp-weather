@@ -13,9 +13,10 @@ health route is a plain Starlette Route with no lifespan dependency.
     the default "testserver" hostname with HTTP 421.
 """
 
-import pytest
 import httpx
+import pytest
 from starlette.testclient import TestClient
+
 from src.server.app import app
 
 
@@ -35,10 +36,13 @@ def mcp_client():
 # /health endpoint — async tests via ASGITransport
 # ---------------------------------------------------------------------------
 
+
 @pytest.mark.asyncio
 async def test_health_returns_200():
     """GET /health returns HTTP 200."""
-    async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://test") as client:
+    async with httpx.AsyncClient(
+        transport=httpx.ASGITransport(app=app), base_url="http://test"
+    ) as client:
         response = await client.get("/health")
     assert response.status_code == 200
 
@@ -46,7 +50,9 @@ async def test_health_returns_200():
 @pytest.mark.asyncio
 async def test_health_returns_json_ok():
     """GET /health body is exactly {"status": "ok"}."""
-    async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://test") as client:
+    async with httpx.AsyncClient(
+        transport=httpx.ASGITransport(app=app), base_url="http://test"
+    ) as client:
         response = await client.get("/health")
     assert response.json() == {"status": "ok"}
 
@@ -54,7 +60,9 @@ async def test_health_returns_json_ok():
 @pytest.mark.asyncio
 async def test_health_content_type_is_json():
     """GET /health response has Content-Type: application/json."""
-    async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://test") as client:
+    async with httpx.AsyncClient(
+        transport=httpx.ASGITransport(app=app), base_url="http://test"
+    ) as client:
         response = await client.get("/health")
     assert "application/json" in response.headers.get("content-type", "")
 
@@ -62,7 +70,9 @@ async def test_health_content_type_is_json():
 @pytest.mark.asyncio
 async def test_health_post_not_allowed():
     """POST /health returns 405 Method Not Allowed (route is GET-only)."""
-    async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://test") as client:
+    async with httpx.AsyncClient(
+        transport=httpx.ASGITransport(app=app), base_url="http://test"
+    ) as client:
         response = await client.post("/health")
     assert response.status_code == 405
 
@@ -70,6 +80,7 @@ async def test_health_post_not_allowed():
 # ---------------------------------------------------------------------------
 # /mcp endpoint — sync tests via shared TestClient
 # ---------------------------------------------------------------------------
+
 
 def test_mcp_route_returns_200_on_initialize(mcp_client):
     """POST /mcp with a valid MCP initialize request returns HTTP 200."""
