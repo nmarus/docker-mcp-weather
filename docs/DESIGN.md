@@ -71,8 +71,6 @@ A two-stage Dockerfile is used:
 ## Logging Strategy
 
 - Default log output is structured JSON to support aggregation in container platforms.
-- Log format is configurable via `LOG_FORMAT` with a default of `JSON`.
-- Log level is configurable via `LOG_LEVEL` with a default of `INFO`.
 
 ---
 
