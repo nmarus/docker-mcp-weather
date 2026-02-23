@@ -2,8 +2,8 @@
 
 ## Document Purpose
 
-- This is a "living" document that describes the Architecture implemented in the support of the Project Design and Requirements of the Docker Weather MCP Server. 
-- This document is only updated after changes are made in support of the Design. 
+- This is a "living" document that describes the implemented Architecture in support of the Project Design and Requirements of the Docker Weather MCP Server.
+- This document is updated only after design changes are implemented in code.
 
 ---
 

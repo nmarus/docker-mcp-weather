@@ -5,7 +5,7 @@
 - This is a "living" document that describes the design of the Docker Weather MCP Server in support of the Project Requirements. 
 - This includes the goals that shaped it, the technology choices made, the interface contracts it exposes, and the key design decisions with their rationale.
 - This document is updated as design details are added and refined.
-- This document does not reflect the current state of the project. Rather, it is meant to shape and guide the activities within it. 
+- This document captures intended design decisions and does not claim current implementation accuracy. It is meant to shape and guide the activities within the project.
 
 ---
 

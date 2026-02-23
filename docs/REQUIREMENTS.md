@@ -4,6 +4,7 @@
 
 - This is a "living" document that defines the functional and non-functional Project Requirements for the Docker Weather MCP Server.
 - This document is updated as requirements are added, removed, or implemented.
+- Requirement status in this document is the source of truth; other documentation should reference it.
 
 ## Requirements Lifecycle
 
