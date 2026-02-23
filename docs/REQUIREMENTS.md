@@ -2,18 +2,23 @@
 
 ## Document Purpose
 
-- This is a "living" document that defines the functional and non-functional Project Requirements for the Docker Weather MCP Server.
+- This is a "living" document that defines the functional and non-functional Project Requirements for this project.
 - This document is updated as requirements are added, removed, or implemented.
 - Requirement status in this document is the source of truth; other documentation should reference it.
 
-## Requirements Lifecycle
+## Requirements Status Lifecycle
 
-A requirement is not "complete" until it is:
-  - Reflected in the Project Design document (`docs/DESIGN.md`)
-  - Reflected in Project Architecture document (`docs/ARCHITECTURE.md`)
-  - Considered in Project README document (`README.md`)
-  - Implemented in code (`src/`)
-  - Covered by Test cases (`src/tests/`)
+A requirement is set to **"None"** when it is first added.
+
+A requirement is set to **"Planned"** when it is:
+- Reflected in the Project Design document (`docs/DESIGN.md`)
+
+A requirement is not **"Complete"** until it is:
+- Reflected in the Project Design document (`docs/DESIGN.md`)
+- Reflected in Project Architecture document (`docs/ARCHITECTURE.md`)
+- Considered in Project README document (`README.md`)
+- Implemented in code (`src/`)
+- Covered by Test cases (`src/tests/`)
 
 ---
 
