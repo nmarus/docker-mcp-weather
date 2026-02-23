@@ -13,7 +13,7 @@ A requirement is set to **"None"** when it is first added.
 A requirement is set to **"Planned"** when it is:
 - Reflected in the Project Design document (`docs/DESIGN.md`)
 
-A requirement is not **"Complete"** until it is:
+A requirement is set to **"Complete"** when it is:
 - Reflected in the Project Design document (`docs/DESIGN.md`)
 - Reflected in Project Architecture document (`docs/ARCHITECTURE.md`)
 - Considered in Project README document (`README.md`)
