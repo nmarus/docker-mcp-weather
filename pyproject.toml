@@ -26,3 +26,25 @@ convention = "google"
 
 [tool.ruff.lint.per-file-ignores]
 "src/tests/**" = ["ANN", "D", "E501", "RUF002"]  # Relax annotations, docstrings, line length, and EN-dash in tests
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["src/tests"]
+markers = [
+    "unit: mocked unit tests with no external I/O",
+    "integration: tests that call live Open-Meteo APIs (requires internet)",
+]
+addopts = "--strict-markers"
+
+[tool.coverage.run]
+source = ["src"]
+omit = ["src/tests/*"]
+
+[tool.coverage.report]
+fail_under = 80
+show_missing = true
+
+[tool.bandit]
+targets = ["src"]
+exclude_dirs = ["src/tests"]
+skips = ["B101"]

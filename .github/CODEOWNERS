@@ -1,0 +1,8 @@
+*                   @nmarus
+.github/            @nmarus
+Dockerfile          @nmarus
+requirements*.txt   @nmarus
+pyproject.toml      @nmarus
+src/server/         @nmarus
+src/tools/          @nmarus
+src/clients/        @nmarus

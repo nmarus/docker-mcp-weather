@@ -40,6 +40,7 @@ MOCK_WEATHER = {
 # ---------------------------------------------------------------------------
 
 
+@pytest.mark.integration
 @pytest.mark.asyncio
 async def test_get_current_weather_returns_string():
     """Tool always returns a string (the MCP content type for text results)."""
@@ -47,6 +48,7 @@ async def test_get_current_weather_returns_string():
     assert isinstance(result, str)
 
 
+@pytest.mark.integration
 @pytest.mark.asyncio
 async def test_get_current_weather_output_has_six_lines():
     """Output is exactly 6 lines: location header + 5 weather fields."""
@@ -55,6 +57,7 @@ async def test_get_current_weather_output_has_six_lines():
     assert len(lines) == 6
 
 
+@pytest.mark.integration
 @pytest.mark.asyncio
 async def test_get_current_weather_output_labels():
     """Each output line carries the expected label for its field."""
@@ -69,6 +72,7 @@ async def test_get_current_weather_output_labels():
     assert "Conditions:" in lines[5]
 
 
+@pytest.mark.integration
 @pytest.mark.asyncio
 async def test_get_current_weather_city_only():
     """Calling with just a city name (no region/country) still returns a result."""
@@ -77,6 +81,7 @@ async def test_get_current_weather_city_only():
     assert result.startswith("Weather for ")
 
 
+@pytest.mark.integration
 @pytest.mark.asyncio
 async def test_get_current_weather_output_includes_postcode():
     """Location header includes the postcode returned by the geocoder."""
@@ -90,6 +95,7 @@ async def test_get_current_weather_output_includes_postcode():
 # ---------------------------------------------------------------------------
 
 
+@pytest.mark.unit
 @pytest.mark.asyncio
 async def test_get_current_weather_unknown_city_returns_error():
     """geocode_location returning None produces a user-readable 'not found' string."""
@@ -101,6 +107,7 @@ async def test_get_current_weather_unknown_city_returns_error():
     assert "xyznotacity" in result
 
 
+@pytest.mark.unit
 @pytest.mark.asyncio
 async def test_get_current_weather_api_error_returns_error():
     """RuntimeError from fetch_current_weather is caught and returned as a string."""
@@ -119,6 +126,7 @@ async def test_get_current_weather_api_error_returns_error():
     assert "Athens" in result
 
 
+@pytest.mark.unit
 @pytest.mark.asyncio
 async def test_get_current_weather_fahrenheit_conversion():
     """Celsius-to-Fahrenheit conversion is correct: 12.5°C → 54.5°F."""
@@ -137,6 +145,7 @@ async def test_get_current_weather_fahrenheit_conversion():
     assert "54.5°F" in result
 
 
+@pytest.mark.unit
 @pytest.mark.asyncio
 async def test_get_current_weather_feels_like_conversion():
     """Feels-like is also converted: MOCK_WEATHER apparent_temperature 10.0°C → 50.0°F."""
@@ -155,6 +164,7 @@ async def test_get_current_weather_feels_like_conversion():
     assert "50.0°F" in result
 
 
+@pytest.mark.unit
 @pytest.mark.asyncio
 async def test_get_current_weather_location_header():
     """Location header uses city, region, country, and postcode from geocoder."""
@@ -172,6 +182,7 @@ async def test_get_current_weather_location_header():
     assert result.startswith("Weather for Athens, Georgia, United States, 30601:")
 
 
+@pytest.mark.unit
 @pytest.mark.asyncio
 async def test_get_current_weather_wmo_fallback_for_unmapped_code():
     """Weather codes not in WMO_CODES map produce 'Unknown conditions'."""

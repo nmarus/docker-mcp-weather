@@ -41,6 +41,7 @@ def _mock_client_with_json(payload: dict):
 # ---------------------------------------------------------------------------
 
 
+@pytest.mark.integration
 @pytest.mark.asyncio
 async def test_geocode_location_returns_expected_keys():
     """Successful geocode returns a dict with all required location keys."""
@@ -49,6 +50,7 @@ async def test_geocode_location_returns_expected_keys():
     assert EXPECTED_KEYS <= result.keys()
 
 
+@pytest.mark.integration
 @pytest.mark.asyncio
 async def test_geocode_location_coordinates_are_numeric():
     """Latitude and longitude are floats, not strings or None."""
@@ -58,6 +60,7 @@ async def test_geocode_location_coordinates_are_numeric():
     assert isinstance(result["longitude"], float)
 
 
+@pytest.mark.integration
 @pytest.mark.asyncio
 async def test_geocode_location_with_region_and_country_code():
     """Region + country_code filtering resolves to the correct sub-national location."""
@@ -68,6 +71,7 @@ async def test_geocode_location_with_region_and_country_code():
     assert result["region"].lower() == "georgia"
 
 
+@pytest.mark.integration
 @pytest.mark.asyncio
 async def test_geocode_location_country_code_only():
     """country_code alone is sufficient to disambiguate common city names."""
@@ -76,6 +80,7 @@ async def test_geocode_location_country_code_only():
     assert result["country_code"] == "FR"
 
 
+@pytest.mark.integration
 @pytest.mark.asyncio
 async def test_geocode_location_unknown_city_returns_none():
     """Nonsense city names that return zero results produce None, not an exception."""
@@ -83,6 +88,7 @@ async def test_geocode_location_unknown_city_returns_none():
     assert result is None
 
 
+@pytest.mark.integration
 @pytest.mark.asyncio
 async def test_geocode_location_region_mismatch_returns_none():
     """Region filter that matches no results returns None rather than a wrong city."""
@@ -96,6 +102,7 @@ async def test_geocode_location_region_mismatch_returns_none():
 # ---------------------------------------------------------------------------
 
 
+@pytest.mark.unit
 @pytest.mark.asyncio
 async def test_geocode_location_returns_none_on_timeout():
     """TimeoutException is caught and returns None (not re-raised)."""
@@ -110,6 +117,7 @@ async def test_geocode_location_returns_none_on_timeout():
         assert result is None
 
 
+@pytest.mark.unit
 @pytest.mark.asyncio
 async def test_geocode_location_returns_none_on_http_error():
     """HTTPStatusError (e.g., 429, 503) is caught and returns None."""
@@ -130,6 +138,7 @@ async def test_geocode_location_returns_none_on_http_error():
         assert result is None
 
 
+@pytest.mark.unit
 @pytest.mark.asyncio
 async def test_geocode_location_returns_none_on_empty_results():
     """API response with an empty 'results' list returns None."""
@@ -139,6 +148,7 @@ async def test_geocode_location_returns_none_on_empty_results():
         assert result is None
 
 
+@pytest.mark.unit
 @pytest.mark.asyncio
 async def test_geocode_location_region_filter_is_case_insensitive():
     """Region matching ignores case so 'GEORGIA' matches 'Georgia' in admin1."""
@@ -162,6 +172,7 @@ async def test_geocode_location_region_filter_is_case_insensitive():
     assert result["city"] == "Athens"
 
 
+@pytest.mark.unit
 @pytest.mark.asyncio
 async def test_geocode_location_country_code_uppercased():
     """country_code is uppercased before being sent to the API."""

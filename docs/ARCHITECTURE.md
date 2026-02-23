@@ -9,7 +9,7 @@
 
 ## System Overview
 
-The Docker Weather MCP Server is a single-container, stateless HTTP service that implements the Model Context Protocol (MCP) over plain HTTP. It exposes two weather tools to any MCP-compatible client. 
+The Docker Weather MCP Server is a single-container, stateless HTTP service that implements the Model Context Protocol (MCP) over plain HTTP. It exposes two weather tools to any MCP-compatible client.
 
 ```
 ┌─────────────────────────────────────────────────────────────────────┐
@@ -161,11 +161,19 @@ A static Python dict mapping WMO 4680 integer weather codes to human-readable st
 ```
 docker-mcp-weather/
 ├── main.py                       # Entry point: starts uvicorn on PORT (default 8000)
-├── Dockerfile                    # Multi-stage build: builder + runtime stages
-├── .dockerignore                 # Excludes .venv, __pycache__, .planning, etc.
+├── Dockerfile                    # Multi-stage build: builder + runtime stages; non-root appuser
+├── .dockerignore                 # Excludes .venv, __pycache__, .planning, .github/, etc.
+├── .pre-commit-config.yaml       # Pre-commit hooks: trailing-whitespace, ruff, ruff-format
 ├── requirements.txt              # Runtime deps: httpx, mcp[cli], starlette, uvicorn
-├── requirements-dev.txt          # Dev deps: ruff, pytest, pytest-asyncio
-├── pyproject.toml                # Ruff linting configuration
+├── requirements-dev.txt          # Dev deps: ruff, pytest, pytest-asyncio, pytest-cov, bandit, safety
+├── pyproject.toml                # Ruff, pytest, coverage, and bandit configuration
+├── .github/
+│   ├── workflows/
+│   │   ├── ci.yml                # CI: lint, unit tests + coverage gate, integration tests, security scan
+│   │   └── docker.yml            # Docker: multi-platform build/push to GHCR + Trivy scan
+│   ├── dependabot.yml            # Automated dependency updates (pip, actions, docker)
+│   ├── CODEOWNERS                # @nmarus owns all paths
+│   └── pull_request_template.md  # PR checklist template
 └── src/
     ├── __init__.py
     ├── wmo_codes.py              # WMO 4680 code → description static dict
@@ -271,8 +279,12 @@ RUN pip install --no-cache-dir -r requirements.txt
 # Stage 2: runtime (only app code + installed packages)
 FROM python:3.12-slim
 RUN apt-get install -y curl          # for HEALTHCHECK
+RUN groupadd --gid 1001 appgroup \
+    && useradd --uid 1001 --gid 1001 --no-create-home --shell /bin/false appuser
 COPY --from=builder site-packages    # pre-installed deps
 COPY src/ main.py requirements.txt .
+RUN chown -R appuser:appgroup /app
+USER appuser
 EXPOSE 8000
 HEALTHCHECK CMD curl -f http://localhost:8000/health || exit 1
 ENTRYPOINT ["sh", "-c"]
@@ -280,6 +292,8 @@ CMD ["python -m uvicorn src.server.app:app --host 0.0.0.0 --port ${PORT:-8000}"]
 ```
 
 **Layer caching strategy:** `requirements.txt` is copied and `pip install` runs in the builder stage before any application source is copied. Code-only changes do not invalidate the dependency layer.
+
+**Non-root user:** The runtime stage creates `appuser` (uid 1001, gid 1001) and drops to it before `EXPOSE`. `chown` runs before `USER appuser` — the unprivileged user cannot chown after switching. `curl` remains world-executable so the `HEALTHCHECK` is unaffected.
 
 **Port configuration:** The `PORT` environment variable is expanded by the shell in `CMD`. The `HEALTHCHECK` directive cannot access runtime environment variables and hardcodes port 8000.
 
@@ -306,25 +320,70 @@ ruff check --fix src/    # auto-fix fixable issues
 
 Enabled rule sets: `E`, `W` (pycodestyle), `F` (pyflakes), `I` (isort), `N` (pep8-naming), `D` (pydocstyle, Google convention), `UP` (pyupgrade), `B` (bugbear), `ANN` (annotations), `ASYNC`, `RUF`. Annotation and docstring rules are relaxed in `src/tests/`.
 
+### Security Scanning — Bandit + Safety
+
+Bandit performs static analysis (SAST) on the source tree. Safety checks runtime dependencies against a vulnerability database. Both are configured in `pyproject.toml` and installed via `requirements-dev.txt`.
+
+```bash
+bandit -r src/ -c pyproject.toml  # SAST scan; B101 (assert) skipped
+safety check -r requirements.txt  # dependency vulnerability check
+```
+
+Both run as CI jobs on every push and PR. Safety runs with `continue-on-error: true` in CI (advisory) due to free-tier DB limitations.
+
+### Container Scanning — Trivy
+
+After each Docker image is pushed to GHCR, Trivy scans for `CRITICAL` and `HIGH` CVEs. Results are uploaded as SARIF to the GitHub Security tab. `exit-code: "0"` keeps the build advisory until a clean baseline is confirmed.
+
+### Pre-Commit Hooks
+
+`.pre-commit-config.yaml` installs hooks for trailing-whitespace, end-of-file, YAML/TOML validation, and ruff + ruff-format. No pytest or bandit hook — integration tests and SAST are CI gates, not per-commit gates.
+
+```bash
+pip install pre-commit && pre-commit install  # install once
+pre-commit run --all-files                    # run manually
+```
+
+### CI/CD — GitHub Actions
+
+| Workflow | Trigger | Jobs |
+|----------|---------|------|
+| `ci.yml` | push/PR to `main` | lint, test-unit (coverage gate ≥80%), test-integration, security |
+| `docker.yml` | push to `main`, tag `v*`, CI success | build-and-push (amd64+arm64), Trivy scan |
+
+Dependabot (`dependabot.yml`) opens weekly PRs for pip, GitHub Actions, and Docker base image updates.
+
 ---
 
 ## Testing Architecture
 
 Tests are organized by module and live in `src/tests/`. The test suite uses:
-- `pytest` as the test runner.
+- `pytest` as the test runner with `asyncio_mode = "auto"` and `--strict-markers`.
 - `unittest.mock` for patching external API calls.
-- Starlette's `TestClient` (backed by `httpx`) for HTTP-level integration tests.
+- Starlette's `TestClient` (backed by `httpx`) for HTTP-level tests.
+- `pytest-cov` for coverage reporting; unit test coverage gate is ≥80%.
 
 **TestClient base URL:** `http://localhost:8000` (with port). FastMCP enables DNS rebinding protection when binding to `127.0.0.1` — requests without a port in the `Host` header are rejected with HTTP 421.
 
-| Test File | Scope |
-|-----------|-------|
-| `test_app.py` | HTTP-level: `/health`, `/mcp` initialize, tools/list, tools/call, error paths |
-| `test_current_weather.py` | Tool function unit tests (mocked geocoder + weather client) |
-| `test_forecast.py` | Tool function unit tests (mocked geocoder + weather client) |
-| `test_geocoder.py` | Geocoder client unit tests (mocked httpx) |
-| `test_weather.py` | Weather client unit tests (mocked httpx) |
-| `test_wmo_codes.py` | WMO dict presence and spot-value checks |
+### Test Markers
+
+Every test is tagged with exactly one marker:
+
+| Marker | Description | Run command |
+|--------|-------------|-------------|
+| `unit` | Mocked, no network I/O. Fast (~0.3 s total). | `pytest -m unit` |
+| `integration` | Calls live Open-Meteo APIs. Requires internet. | `pytest -m integration` |
+
+CI gates coverage on `unit` only. `integration` runs as a separate advisory job.
+
+| Test File | Markers | Scope |
+|-----------|---------|-------|
+| `test_app.py` | all `unit` | HTTP-level: `/health`, `/mcp` initialize, tools/list, tools/call |
+| `test_current_weather.py` | mixed | `integration`: live API calls; `unit`: mocked geocoder + weather client |
+| `test_forecast.py` | mixed | `integration`: live API calls; `unit`: mocked geocoder + weather client |
+| `test_geocoder.py` | mixed | `integration`: live geocoding API; `unit`: mocked httpx |
+| `test_weather.py` | mixed | `integration`: live weather API; `unit`: mocked httpx |
+| `test_wmo_codes.py` | all `unit` | WMO dict presence and spot-value checks |
 
 ---
 

@@ -44,7 +44,12 @@ The MCP endpoint is available at `http://localhost:8000/mcp`.
 ### Testing
 
 ```bash
-pytest src/tests/
+pip install -r requirements.txt -r requirements-dev.txt
+
+pytest src/tests/             # all tests
+pytest -m unit                # unit tests only (no network required)
+pytest -m integration         # integration tests only (requires internet)
+pytest -m unit --cov=src --cov-report=term-missing  # unit tests with coverage
 ```
 
 ### Linting
@@ -54,6 +59,21 @@ pip install -r requirements-dev.txt
 ruff check src/          # check for lint errors
 ruff format --check src/ # check formatting without modifying
 ruff check --fix src/    # auto-fix fixable issues
+```
+
+### Security
+
+```bash
+bandit -r src/ -c pyproject.toml  # static analysis (SAST)
+safety check -r requirements.txt  # dependency vulnerability check
+```
+
+### Pre-commit Hooks
+
+```bash
+pip install pre-commit
+pre-commit install        # install hooks into .git/hooks
+pre-commit run --all-files  # run manually
 ```
 
 ## Endpoints

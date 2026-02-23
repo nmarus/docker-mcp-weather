@@ -45,6 +45,7 @@ MOCK_FORECAST = {
 # ---------------------------------------------------------------------------
 
 
+@pytest.mark.integration
 @pytest.mark.asyncio
 async def test_get_forecast_returns_string():
     """Tool always returns a string (the MCP content type for text results)."""
@@ -52,6 +53,7 @@ async def test_get_forecast_returns_string():
     assert isinstance(result, str)
 
 
+@pytest.mark.integration
 @pytest.mark.asyncio
 async def test_get_forecast_has_25_lines():
     """Output is exactly 25 lines: 1 header + 24 hourly entries."""
@@ -60,6 +62,7 @@ async def test_get_forecast_has_25_lines():
     assert len(lines) == 25
 
 
+@pytest.mark.integration
 @pytest.mark.asyncio
 async def test_get_forecast_header_format():
     """First line starts with the expected '24-Hour Forecast for' prefix."""
@@ -67,6 +70,7 @@ async def test_get_forecast_header_format():
     assert result.splitlines()[0].startswith("24-Hour Forecast for ")
 
 
+@pytest.mark.integration
 @pytest.mark.asyncio
 async def test_get_forecast_hourly_line_format():
     """Every hourly line includes temperature in both °C and °F, and precipitation."""
@@ -77,6 +81,7 @@ async def test_get_forecast_hourly_line_format():
         assert "%" in line
 
 
+@pytest.mark.integration
 @pytest.mark.asyncio
 async def test_get_forecast_city_only():
     """Calling with just a city name (no region/country) still returns a result."""
@@ -90,6 +95,7 @@ async def test_get_forecast_city_only():
 # ---------------------------------------------------------------------------
 
 
+@pytest.mark.unit
 @pytest.mark.asyncio
 async def test_get_forecast_unknown_city_returns_error():
     """geocode_location returning None produces a user-readable 'not found' string."""
@@ -99,6 +105,7 @@ async def test_get_forecast_unknown_city_returns_error():
     assert "xyznotacity" in result
 
 
+@pytest.mark.unit
 @pytest.mark.asyncio
 async def test_get_forecast_api_error_returns_error():
     """RuntimeError from fetch_hourly_forecast is caught and returned as a string."""
@@ -117,6 +124,7 @@ async def test_get_forecast_api_error_returns_error():
     assert "Athens" in result
 
 
+@pytest.mark.unit
 @pytest.mark.asyncio
 async def test_get_forecast_location_header():
     """Header line uses city, region, country, and postcode from the geocoder."""
@@ -136,6 +144,7 @@ async def test_get_forecast_location_header():
     )
 
 
+@pytest.mark.unit
 @pytest.mark.asyncio
 async def test_get_forecast_exactly_24_hourly_lines():
     """Exactly 24 data lines follow the header (one per forecast hour)."""
@@ -154,6 +163,7 @@ async def test_get_forecast_exactly_24_hourly_lines():
     assert len(lines) == 25  # 1 header + 24 entries
 
 
+@pytest.mark.unit
 @pytest.mark.asyncio
 async def test_get_forecast_timezone_label_in_lines():
     """Timezone abbreviation from the API is embedded in every hourly line."""
@@ -172,6 +182,7 @@ async def test_get_forecast_timezone_label_in_lines():
         assert "EST" in line
 
 
+@pytest.mark.unit
 @pytest.mark.asyncio
 async def test_get_forecast_fahrenheit_conversion():
     """Temperature at hour 0 is 10.0°C — converted to 50.0°F in the output line."""
@@ -192,6 +203,7 @@ async def test_get_forecast_fahrenheit_conversion():
     assert "50.0°F" in first_hourly
 
 
+@pytest.mark.unit
 @pytest.mark.asyncio
 async def test_get_forecast_wmo_fallback_for_unmapped_code():
     """Weather codes not in WMO_CODES map produce 'Unknown conditions' per line."""
@@ -214,6 +226,7 @@ async def test_get_forecast_wmo_fallback_for_unmapped_code():
         assert "Unknown conditions" in line
 
 
+@pytest.mark.unit
 @pytest.mark.asyncio
 async def test_get_forecast_precipitation_values_in_lines():
     """Precipitation probability from mock data appears correctly in output lines.

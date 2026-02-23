@@ -31,5 +31,10 @@ docs/
 .claude
 .planning
 
+# CI artifacts
+.ruff_cache/
+coverage.xml
+.github/
+
 # Stray pip install output files (from dev environment)
 =*

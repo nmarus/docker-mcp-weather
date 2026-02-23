@@ -32,6 +32,7 @@ def _make_mock_client(side_effect):
 # ---------------------------------------------------------------------------
 
 
+@pytest.mark.integration
 @pytest.mark.asyncio
 async def test_fetch_current_weather_returns_required_keys():
     """API response includes all fields the tool layer depends on."""
@@ -46,6 +47,7 @@ async def test_fetch_current_weather_returns_required_keys():
     assert required <= result.keys()
 
 
+@pytest.mark.integration
 @pytest.mark.asyncio
 async def test_fetch_current_weather_numeric_values():
     """All numeric fields return Python numeric types (not strings or None)."""
@@ -57,6 +59,7 @@ async def test_fetch_current_weather_numeric_values():
     assert isinstance(result["weather_code"], int)
 
 
+@pytest.mark.integration
 @pytest.mark.asyncio
 async def test_fetch_current_weather_humidity_in_range():
     """Relative humidity is a percentage; must be 0–100."""
@@ -64,6 +67,7 @@ async def test_fetch_current_weather_humidity_in_range():
     assert 0 <= result["relative_humidity_2m"] <= 100
 
 
+@pytest.mark.integration
 @pytest.mark.asyncio
 async def test_fetch_current_weather_wind_speed_non_negative():
     """Wind speed is a magnitude; negative values would indicate an API bug."""
@@ -71,6 +75,7 @@ async def test_fetch_current_weather_wind_speed_non_negative():
     assert result["wind_speed_10m"] >= 0
 
 
+@pytest.mark.integration
 @pytest.mark.asyncio
 async def test_fetch_current_weather_weather_code_non_negative():
     """WMO weather codes are non-negative integers."""
@@ -83,6 +88,7 @@ async def test_fetch_current_weather_weather_code_non_negative():
 # ---------------------------------------------------------------------------
 
 
+@pytest.mark.unit
 @pytest.mark.asyncio
 async def test_fetch_current_weather_raises_on_timeout():
     """TimeoutException from httpx is re-raised as RuntimeError."""
@@ -92,6 +98,7 @@ async def test_fetch_current_weather_raises_on_timeout():
             await fetch_current_weather(LAT, LON)
 
 
+@pytest.mark.unit
 @pytest.mark.asyncio
 async def test_fetch_current_weather_raises_on_http_error():
     """Non-2xx HTTP response (e.g., 500) is re-raised as RuntimeError."""
@@ -112,6 +119,7 @@ async def test_fetch_current_weather_raises_on_http_error():
 # ---------------------------------------------------------------------------
 
 
+@pytest.mark.integration
 @pytest.mark.asyncio
 async def test_fetch_hourly_forecast_top_level_keys():
     """Response dict includes 'hourly' data and timezone info."""
@@ -120,6 +128,7 @@ async def test_fetch_hourly_forecast_top_level_keys():
     assert "timezone_abbreviation" in result
 
 
+@pytest.mark.integration
 @pytest.mark.asyncio
 async def test_fetch_hourly_forecast_hourly_keys():
     """hourly sub-dict contains all fields consumed by the forecast tool."""
@@ -128,6 +137,7 @@ async def test_fetch_hourly_forecast_hourly_keys():
     assert required <= result["hourly"].keys()
 
 
+@pytest.mark.integration
 @pytest.mark.asyncio
 async def test_fetch_hourly_forecast_has_at_least_24_entries():
     """Each hourly array must have at least 24 data points."""
@@ -139,6 +149,7 @@ async def test_fetch_hourly_forecast_has_at_least_24_entries():
     assert len(hourly["weather_code"]) >= 24
 
 
+@pytest.mark.integration
 @pytest.mark.asyncio
 async def test_fetch_hourly_forecast_timezone_abbreviation_is_string():
     """Timezone abbreviation is a non-empty string (e.g., 'EST', 'GMT')."""
@@ -147,6 +158,7 @@ async def test_fetch_hourly_forecast_timezone_abbreviation_is_string():
     assert len(result["timezone_abbreviation"]) > 0
 
 
+@pytest.mark.integration
 @pytest.mark.asyncio
 async def test_fetch_hourly_forecast_precipitation_in_range():
     """Precipitation probability values are percentages; must be 0–100."""
@@ -160,6 +172,7 @@ async def test_fetch_hourly_forecast_precipitation_in_range():
 # ---------------------------------------------------------------------------
 
 
+@pytest.mark.unit
 @pytest.mark.asyncio
 async def test_fetch_hourly_forecast_raises_on_timeout():
     """TimeoutException from httpx is re-raised as RuntimeError."""
@@ -169,6 +182,7 @@ async def test_fetch_hourly_forecast_raises_on_timeout():
             await fetch_hourly_forecast(LAT, LON)
 
 
+@pytest.mark.unit
 @pytest.mark.asyncio
 async def test_fetch_hourly_forecast_raises_on_http_error():
     """Non-2xx HTTP response (e.g., 500) is re-raised as RuntimeError."""

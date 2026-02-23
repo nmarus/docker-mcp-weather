@@ -4,7 +4,11 @@ Pure unit tests with no I/O. Verifies the mapping is internally consistent
 and that unknown codes are handled gracefully via .get() with a fallback.
 """
 
+import pytest
+
 from src.wmo_codes import WMO_CODES
+
+pytestmark = pytest.mark.unit
 
 
 def test_wmo_codes_is_non_empty():

@@ -7,8 +7,11 @@ Usage:
     python main.py
     PORT=9000 python main.py
 """
+
 import os
+
 import uvicorn
+
 from src.server.app import app
 
 if __name__ == "__main__":

@@ -19,6 +19,8 @@ from starlette.testclient import TestClient
 
 from src.server.app import app
 
+pytestmark = pytest.mark.unit
+
 
 @pytest.fixture(scope="module")
 def mcp_client():

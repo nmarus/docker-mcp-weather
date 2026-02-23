@@ -2,7 +2,7 @@
 
 ## Document Purpose
 
-- This is a "living" document that describes the Project Design in support of the Project Requirements. 
+- This is a "living" document that describes the Project Design in support of the Project Requirements.
 - This includes the goals that shaped it, the technology choices made, the interface contracts it exposes, and the key design decisions with their rationale.
 - This document is updated as design details are added and refined.
 - This document captures intended design decisions and does not claim current implementation accuracy. It is meant to shape and guide the activities within the project.
@@ -213,6 +213,42 @@ City '{name}' not found. Try including a country code, e.g. 'Paris, FR' or 'Lond
 **Decision:** Use Ruff (configured in `pyproject.toml`) as the single linting and import-sorting tool.
 
 **Rationale:** Ruff enforces the code style already in use (Google docstrings, type hints, import order, Python 3.12 idioms) with a single fast tool. It replaces flake8, isort, and pyupgrade in one binary. Configuring it in `pyproject.toml` keeps all project metadata in one place and makes the rules explicit and reviewable. Dev-only dependency lives in `requirements-dev.txt` and is not included in the production Docker image.
+
+### Decision 11: Non-Root User in Docker Runtime Stage
+
+**Decision:** Create a dedicated `appuser` (uid 1001, gid 1001) in the runtime stage and drop to that user before `EXPOSE`.
+
+**Rationale:** Running a container as root violates the principle of least privilege and is flagged by container security scanners (e.g., Trivy). A non-root user limits blast radius if the container is compromised. The `curl` HEALTHCHECK still works because curl is world-executable. `chown` runs before `USER appuser` since the unprivileged user cannot chown after switching.
+
+### Decision 12: Separate `unit` and `integration` Pytest Markers
+
+**Decision:** Tag every test with either `@pytest.mark.unit` (mocked, no I/O) or `@pytest.mark.integration` (live Open-Meteo API), enforced via `--strict-markers` in `pyproject.toml`.
+
+**Rationale:** Unit tests run in ~0.3 s and are safe for every commit; integration tests require internet and take several seconds. Separating them lets CI gate coverage on the deterministic unit suite while still running integration tests as a separate job. `--strict-markers` prevents untagged tests from accumulating silently.
+
+### Decision 13: GitHub Actions CI/CD Pipeline
+
+**Decision:** Implement four parallel CI jobs (lint, unit tests with coverage gate, integration tests, security scan) and a separate Docker build/push workflow gated on CI success.
+
+**Rationale:** Parallel jobs maximize feedback speed. Coverage is gated only on the unit job (deterministic); integration tests are advisory. The Docker workflow uses `workflow_run` to block image publishing until CI passes on `main`, while tag pushes bypass the gate (tags are already validated commits). Multi-platform builds use QEMU emulation for `linux/arm64`.
+
+### Decision 14: Pre-Commit Hooks for Local Dev Ergonomics
+
+**Decision:** Provide `.pre-commit-config.yaml` with trailing-whitespace, end-of-file, YAML/TOML validation, and ruff + ruff-format hooks. No pytest or bandit hook.
+
+**Rationale:** Catching whitespace and formatting issues before commit avoids noisy CI failures. Bandit is a CI gate (not per-commit) to avoid slowing down rapid iteration. Integration tests are excluded entirely — running live API calls on every commit would be slow and brittle on flaky networks.
+
+### Decision 15: SARIF Upload for Container Vulnerability Scanning
+
+**Decision:** Run Trivy against the published GHCR image after push, output SARIF, and upload to the GitHub Security tab via `codeql-action/upload-sarif`. Set `exit-code: "0"` initially (advisory).
+
+**Rationale:** Trivy findings are visible in the Security tab alongside code scanning results without requiring a separate dashboard. Advisory mode (`exit-code: "0"`) avoids blocking releases on base image vulnerabilities outside the project's control; this can be tightened once a clean baseline is established.
+
+### Decision 16: Dependabot for Automated Dependency Updates
+
+**Decision:** Configure Dependabot for pip, GitHub Actions, and Docker on a weekly Monday schedule.
+
+**Rationale:** Automated dependency PRs reduce the risk of falling behind on security patches and keep CI action versions current. Separate ecosystems (pip / actions / docker) allow different reviewers and rate limits. Labels (`dependencies`, `python`, `github-actions`, `docker`) enable filtering.
 
 ---
 

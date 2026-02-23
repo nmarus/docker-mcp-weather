@@ -12,6 +12,10 @@ WORKDIR /app
 RUN apt-get update && apt-get install -y --no-install-recommends curl \
     && rm -rf /var/lib/apt/lists/*
 
+# Create non-root user for running the application
+RUN groupadd --gid 1001 appgroup \
+    && useradd --uid 1001 --gid 1001 --no-create-home --shell /bin/false appuser
+
 # Copy installed Python packages from builder (avoids reinstalling in runtime)
 COPY --from=builder /usr/local/lib/python3.12/site-packages \
      /usr/local/lib/python3.12/site-packages
@@ -22,6 +26,10 @@ COPY --from=builder /usr/local/bin/uvicorn /usr/local/bin/uvicorn
 COPY src/ src/
 COPY main.py .
 COPY requirements.txt .
+
+# Set ownership of application files, then drop to non-root user
+RUN chown -R appuser:appgroup /app
+USER appuser
 
 # Expose default port
 EXPOSE 8000

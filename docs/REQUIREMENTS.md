@@ -55,7 +55,7 @@ A requirement is set to **"Complete"** when it is:
 | REQ-027 | `get_current_weather` returns wind direction in compass notation (N, NE, SW, etc.) | None | Planned | V1.1 |
 | REQ-028 | Both tools accept `city, country_code` format as a combined string input | None | Planned | V1.1 |
 | REQ-029 | `get_forecast` supports an extended forecast beyond 24 hours (up to 7 days) | None | Planned | V1.1 |
-| REQ-030 | Multi-arch Docker image (linux/amd64 + linux/arm64) | None | Planned | V1.1 |
+| REQ-030 | Multi-arch Docker image (linux/amd64 + linux/arm64) | None | Complete | V1.1 |
 | REQ-031 | Published to Docker Hub for `docker pull` without building from source | None | Planned | V1.1 |
 | REQ-032 | Metrics export (Prometheus or OpenTelemetry) for request rates and latency | None | Planned | V1.1 |
 | REQ-033 | Distributed tracing with OpenTelemetry for inbound/outbound calls | None | Planned | V1.1 |
@@ -64,6 +64,14 @@ A requirement is set to **"Complete"** when it is:
 | REQ-036 | Logging integrates with Docker Enterprise and Kubernetes logging via stdout and metadata conventions | None | Planned | V1.1 |
 | REQ-037 | Logging integrates with common enterprise third-party solutions (e.g., Splunk, ELK/Elastic, Datadog) via optional configuration | None | Planned | V1.1 |
 | REQ-038 | Python source code passes Ruff linting with project-defined rules and configuration | Required | Complete | V1.0 |
+| REQ-039 | Automated CI pipeline runs lint, unit tests (with ≥80% coverage gate), integration tests, and security scan on every push and PR to `main` | Required | Complete | V1.1 |
+| REQ-040 | Docker image is automatically built and published to GHCR for `linux/amd64` and `linux/arm64` on CI success | Required | Complete | V1.1 |
+| REQ-041 | Published Docker image is scanned for CRITICAL and HIGH CVEs and results are visible in the GitHub Security tab | Required | Complete | V1.1 |
+| REQ-042 | Docker runtime stage runs as a non-root user (uid 1001) to limit container attack surface | Required | Complete | V1.1 |
+| REQ-043 | Static application security testing (SAST) via Bandit runs on every CI execution | Required | Complete | V1.1 |
+| REQ-044 | Dependency vulnerability checking via Safety runs on every CI execution | Required | Complete | V1.1 |
+| REQ-045 | Automated dependency update PRs are opened weekly for pip, GitHub Actions, and Docker base image via Dependabot | None | Complete | V1.1 |
+| REQ-046 | Pre-commit hooks enforce code formatting and basic file hygiene before commits reach CI | None | Complete | V1.1 |
 
 ---
 
@@ -146,7 +154,16 @@ A requirement is set to **"Complete"** when it is:
 | REQ-007 – REQ-016 | `src/tools/`, `src/clients/`, `src/wmo_codes.py` |
 | REQ-017 – REQ-021 | `Dockerfile`, `src/server/app.py` |
 | REQ-022 – REQ-025 | `src/server/app.py`, `src/server/mcp_handler.py`, `src/clients/` |
-| REQ-038 | `pyproject.toml`, `requirements-dev.txt` — verified by `ruff check src/` and `ruff format --check src/` (automated testing not applicable for linting tooling) |
+| REQ-030 | `.github/workflows/docker.yml` — multi-platform `linux/amd64,linux/arm64` build |
+| REQ-038 | `pyproject.toml`, `requirements-dev.txt` — verified by `ruff check src/` and `ruff format --check src/` |
+| REQ-039 | `.github/workflows/ci.yml` |
+| REQ-040 | `.github/workflows/docker.yml` |
+| REQ-041 | `.github/workflows/docker.yml` — Trivy + SARIF upload |
+| REQ-042 | `Dockerfile` — `appuser` uid/gid 1001, `USER appuser` before `EXPOSE` |
+| REQ-043 | `.github/workflows/ci.yml` — `bandit -r src/ -c pyproject.toml` |
+| REQ-044 | `.github/workflows/ci.yml` — `safety check -r requirements.txt` |
+| REQ-045 | `.github/dependabot.yml` |
+| REQ-046 | `.pre-commit-config.yaml` |
 
 **V1.0 Coverage:** 26 requirements defined — 22 complete — 4 planned.
-**V1.1 Coverage:** 12 requirements defined — 0 complete — 12 planned.
+**V1.1 Coverage:** 20 requirements defined — 9 complete — 11 planned.
