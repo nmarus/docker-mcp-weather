@@ -11,6 +11,9 @@ A Model Context Protocol (MCP) server exposing real-time weather data via HTTP. 
 
 ```
 main.py                              # Entry point - runs uvicorn with src/server/app.py:app
+pyproject.toml                       # Ruff linting configuration
+requirements.txt                     # Runtime deps: httpx, mcp[cli], starlette, uvicorn
+requirements-dev.txt                 # Dev deps: ruff, pytest, pytest-asyncio
 src/server/app.py                    # Calls mcp.streamable_http_app() for full Starlette app with POST /mcp; inserts GET /health at route[0]
 src/server/mcp_handler.py            # FastMCP instance; registers tool functions as MCP tools
 src/tools/current_weather.py         # get_current_weather tool logic
@@ -31,7 +34,7 @@ src/tests/test_wmo_codes.py          # Unit tests for WMO code mapping
 ```bash
 # Local dev
 python -m venv .venv && source .venv/bin/activate
-pip install -r requirements.txt
+pip install -r requirements.txt -r requirements-dev.txt
 python main.py                  # Starts on port 8000 (override: PORT=9000 python main.py)
 
 # Tests
@@ -65,7 +68,8 @@ Consult these before making changes to architecture, APIs, data models, or featu
 2. Register it in `src/server/mcp_handler.py` with `@mcp.tool()`.
 3. Add unit tests in `src/tests/test_<tool_name>.py` (mock geocoder + weather clients).
 4. Add integration coverage in `src/tests/test_app.py` for the MCP `tools/call` path.
-5. Update `docs/REQUIREMENTS.md`, `docs/DESIGN.md`, and `docs/ARCHITECTURE.md`.
+5. Run `ruff check --fix src/` and `ruff format src/` before committing.
+6. Update `docs/REQUIREMENTS.md`, `docs/DESIGN.md`, and `docs/ARCHITECTURE.md`.
 
 ## MCP Endpoint
 
