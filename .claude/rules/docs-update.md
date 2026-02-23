@@ -3,7 +3,7 @@
 - When documentation updates are discovered during coding, defer updates to end of session.
 - When updating documentation validate all locations are included and are consistent. 
 - If a doc update requires significant rewriting, flag it and ask rather than rewriting independently.
-- If documentation updates are deferred, create or update `.claude/plan.md` with task .
+- If documentation updates are deferred, create or update `.claude/plan.md` with tasks.
 
 ## Locations and when to update:
 - `README.md` - when setup, usage, env vars, feature descriptions or other changes that effect user implementation

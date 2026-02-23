@@ -47,7 +47,6 @@ Update if any of the following changed:
 - `DESIGN.md` - update when design related details have changes
 - `ARCHITECTURE.md` - update when implemented architecture changes
 - `REQUIREMENTS.md` - update when functional requirements, status, or priority changes
-- `specs/<feature>.md` - update the relevant spec file; create one if a new significant feature was added and no spec exists
 
 ## Step 4 - Report
 After completing updates, output a summary:
