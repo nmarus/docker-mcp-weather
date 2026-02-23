@@ -92,7 +92,7 @@ All MCP interactions use this single endpoint. The server handles:
 - `tools/list` — returns both tools with their complete JSON schemas.
 - `tools/call` — executes the named tool and returns a `content[]` result.
 
-HTTP 200 is returned for all valid JSON-RPC messages, including tool-level errors. HTTP 400 is returned only for malformed JSON at the transport level.
+HTTP 200 is returned for all valid JSON-RPC messages, including tool-level errors. HTTP 202 may be returned for notifications like `notifications/initialized`. HTTP 400 is returned only for malformed JSON at the transport level.
 
 ### Health Endpoint
 

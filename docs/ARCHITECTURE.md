@@ -11,8 +11,6 @@
 
 The Docker Weather MCP Server is a single-container, stateless HTTP service that implements the Model Context Protocol (MCP) over plain HTTP. It exposes two weather tools to any MCP-compatible client. 
 
-The architecture favors enterprise-ready operational patterns such as structured logging, correlation IDs, and configuration-driven behavior.
-
 ```
 ┌─────────────────────────────────────────────────────────────────────┐
 │ MCP Client (Claude Desktop, Claude Code, any MCP-compatible client) │
