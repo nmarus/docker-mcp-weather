@@ -10,14 +10,20 @@ A Model Context Protocol (MCP) server exposing real-time weather data via HTTP. 
 ## Architecture
 
 ```
-main.py                         # Entry point - runs uvicorn with src/server/app.py:app
-src/server/app.py               # Starlette ASGI app; mounts FastMCP at POST /mcp, adds GET /health
-src/server/mcp_handler.py       # FastMCP instance; registers tool functions as MCP tools
-src/tools/current_weather.py    # get_current_weather tool logic
-src/tools/forecast.py           # get_forecast tool logic
-src/clients/weather.py          # httpx client for Open-Meteo weather API
-src/clients/geocoder.py         # httpx client for Open-Meteo geocoding API
-src/wmo_codes.py                # WMO weather code → human-readable description mapping
+main.py                              # Entry point - runs uvicorn with src/server/app.py:app
+src/server/app.py                    # Calls mcp.streamable_http_app() for full Starlette app with POST /mcp; inserts GET /health at route[0]
+src/server/mcp_handler.py            # FastMCP instance; registers tool functions as MCP tools
+src/tools/current_weather.py         # get_current_weather tool logic
+src/tools/forecast.py                # get_forecast tool logic
+src/clients/weather.py               # httpx client for Open-Meteo weather API
+src/clients/geocoder.py              # httpx client for Open-Meteo geocoding API
+src/wmo_codes.py                     # WMO weather code → human-readable description mapping
+src/tests/test_app.py                # Integration tests for /health and /mcp routes
+src/tests/test_current_weather.py    # Unit tests for get_current_weather (mocked clients)
+src/tests/test_forecast.py           # Unit tests for get_forecast (mocked clients)
+src/tests/test_weather.py            # Unit tests for weather API client
+src/tests/test_geocoder.py           # Unit tests for geocoder client
+src/tests/test_wmo_codes.py          # Unit tests for WMO code mapping
 ```
 
 ## Commands
@@ -59,7 +65,18 @@ Consult these before making changes to architecture, APIs, data models, or featu
 
 ```
 POST http://localhost:8000/mcp
-Accept: application/json, text/event-stream
+Accept: application/json
 ```
 
+With `json_response=True` and `stateless_http=True`, the server always returns JSON — SSE streaming is disabled. Do not rely on `text/event-stream` in Accept.
+
 Tools: `get_current_weather(city, region?, country_code?)` and `get_forecast(city, region?, country_code?)`.
+
+## Testing Notes
+
+**`/mcp` tests require `starlette.testclient.TestClient`, not `httpx.AsyncClient`+`ASGITransport`.**
+FastMCP's `StreamableHTTPSessionManager` requires lifespan startup/shutdown events that `ASGITransport` skips, causing a `RuntimeError`. Use `TestClient` with `with` context so lifespan fires.
+
+**`base_url="http://localhost"` is required.** FastMCP's transport security rejects non-localhost hostnames (e.g. the default `"testserver"`) with HTTP 421. Always pass `base_url="http://localhost:8000"`.
+
+**`StreamableHTTPSessionManager.run()` can only be called once per app instance.** Use `scope="module"` on the `TestClient` fixture so all `/mcp` tests share a single started instance.
