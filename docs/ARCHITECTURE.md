@@ -349,7 +349,7 @@ pre-commit run --all-files                    # run manually
 | Workflow | Trigger | Jobs |
 |----------|---------|------|
 | `ci.yml` | push/PR to `main` | lint, test-unit (coverage gate ≥80%), test-integration, security |
-| `docker.yml` | push to `main`, tag `v*`, CI success | build-and-push (amd64+arm64), Trivy scan |
+| `docker.yml` | tag `v*`, CI success on `main` | build-and-push (amd64+arm64), Trivy scan |
 
 Dependabot (`dependabot.yml`) opens weekly PRs for pip, GitHub Actions, and Docker base image updates.
 

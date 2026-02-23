@@ -23,7 +23,7 @@ Before editing any doc, read its current contents. Never overwrite - only update
 Read in this order:
 1. `.claude/CLAUDE.md` - commands, gotchas, directory structure, conventions
 2. `README.md` - setup, usage, features, env vars
-3. `docs/DESIGN.md` - proposed design decisions, and details 
+3. `docs/DESIGN.md` - proposed design decisions, and details
 4. `docs/ARCHITECTURE.md` - implemented architecture
 5. `docs/REQUIREMENTS.md` - functional requirements, status, and priority
 

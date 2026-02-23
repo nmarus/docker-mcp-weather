@@ -3,7 +3,7 @@
 Before starting tasks involving architecture, APIs, data models, or feature design, consult:
 
 - `docs/REQUIREMENTS.md` - functional requirements, status, and priority
-- `docs/DESIGN.md` - proposed design decisions, and details 
+- `docs/DESIGN.md` - proposed design decisions, and details
 - `docs/ARCHITECTURE.md` - implemented architecture
 - `README.md` - setup, usage, public-facing overview
 - `.claude/CLAUDE.md` - project rules, commands, conventions
