@@ -83,7 +83,8 @@ docker run -d -p 8000:8000 mcp-weather
 
 ```
 POST http://localhost:8000/mcp
-Accept: application/json
+Content-Type: application/json
+Accept: application/json, text/event-stream
 ```
 
 With `json_response=True` and `stateless_http=True`, the server always returns JSON — SSE streaming is disabled. Do not rely on `text/event-stream` in Accept.
@@ -105,6 +106,6 @@ the blocking step rather than pinning or suppressing by ID.
 **`/mcp` tests require `starlette.testclient.TestClient`, not `httpx.AsyncClient`+`ASGITransport`.**
 FastMCP's `StreamableHTTPSessionManager` requires lifespan startup/shutdown events that `ASGITransport` skips, causing a `RuntimeError`. Use `TestClient` with `with` context so lifespan fires.
 
-**`base_url="http://localhost"` is required.** FastMCP's transport security rejects non-localhost hostnames (e.g. the default `"testserver"`) with HTTP 421. Always pass `base_url="http://localhost:8000"`.
+**`base_url="http://localhost:8000"` is required.** FastMCP's transport security rejects non-localhost hostnames (e.g. the default `"testserver"`) with HTTP 421. Always pass `base_url="http://localhost:8000"`.
 
 **`StreamableHTTPSessionManager.run()` can only be called once per app instance.** Use `scope="module"` on the `TestClient` fixture so all `/mcp` tests share a single started instance.
