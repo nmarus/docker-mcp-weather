@@ -69,15 +69,6 @@ docker build -t mcp-weather .
 docker run -d -p 8000:8000 mcp-weather
 ```
 
-## Documentation
-
-Extended documentation lives in `docs/`:
-- @docs/REQUIREMENTS.md — functional requirements, status, and priority
-- @docs/DESIGN.md — technology choices, interface contracts, key design decisions (intent)
-- @docs/ARCHITECTURE.md — implemented architecture, component reference, data flows
-
-Consult these before making changes to architecture, APIs, data models, or feature design.
-
 ## Extending
 
 **To add a new weather tool:**
@@ -87,7 +78,6 @@ Consult these before making changes to architecture, APIs, data models, or featu
 4. Add integration tests hitting the live API; annotate with `@pytest.mark.integration`.
 5. Add integration coverage in `src/tests/test_app.py` for the MCP `tools/call` path.
 6. Run `ruff check --fix src/` and `ruff format src/` before committing.
-7. Update `docs/REQUIREMENTS.md`, `docs/DESIGN.md`, and `docs/ARCHITECTURE.md`.
 
 ## MCP Endpoint
 
